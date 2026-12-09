@@ -3,6 +3,12 @@
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg?style=for-the-badge)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/release/dmatik/climate-tile-ext-card.svg?style=for-the-badge)](https://github.com/dmatik/climate-tile-ext-card/releases)
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dmatik/climate-tile-ext-card/main/images/climate_tile_ext_card_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dmatik/climate-tile-ext-card/main/images/climate_tile_ext_card.png">
+  <img alt="Climate Tile Ext Card" src="https://raw.githubusercontent.com/dmatik/climate-tile-ext-card/main/images/climate_tile_ext_card.png" width="340">
+</picture>
+
 A Home Assistant custom Lovelace card that **directly extends** the core Home Assistant **Climate Tile card** (`hui-tile-card`).
 
 Because it wraps and delegates to Home Assistant's real `hui-tile-card` and `hui-tile-card-editor`, all core Tile card features (HVAC modes, target temperature, fan/preset/swing modes, badges, layouts, tap/hold actions, HVAC state colors, and future Home Assistant updates) work natively and stay automatically in sync.
