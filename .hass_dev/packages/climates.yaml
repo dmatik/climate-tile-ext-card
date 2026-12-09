@@ -1,41 +1,11 @@
-# Home Assistant's built-in `template:` integration does not support `climate`.
-# These built-in `generic_thermostat` entities provide dummy `cool` and `heat`
-# climate entities (alongside `climate.hvac` from `demo:` which has both modes).
-
-input_boolean:
-  dummy_climate_cooler_switch:
-    name: Dummy Climate Cooler Switch
-  dummy_climate_heater_switch:
-    name: Dummy Climate Heater Switch
-
-template:
-  - sensor:
-      - unique_id: dummy_climate_temperature
-        name: "Dummy Climate Temperature"
-        device_class: "temperature"
-        unit_of_measurement: "°C"
-        icon: mdi:thermometer
-        state: "22.4"
-
 climate:
-  - platform: generic_thermostat
-    name: Dummy Cooler
-    unique_id: dummy_climate_cooler
-    heater: input_boolean.dummy_climate_cooler_switch
+  - platform: dummy_ac
+    name: Dummy AC
+    unique_id: dummy_climate_ac
     target_sensor: sensor.dummy_climate_temperature
-    ac_mode: true
     min_temp: 16
     max_temp: 30
     target_temp: 22
+    target_temp_low: 20
+    target_temp_high: 25
     initial_hvac_mode: cool
-
-  - platform: generic_thermostat
-    name: Dummy Heater
-    unique_id: dummy_climate_heater
-    heater: input_boolean.dummy_climate_heater_switch
-    target_sensor: sensor.dummy_climate_temperature
-    ac_mode: false
-    min_temp: 16
-    max_temp: 30
-    target_temp: 24
-    initial_hvac_mode: heat

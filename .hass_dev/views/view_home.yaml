@@ -8,16 +8,9 @@ cards:
       - type: climate-hvac-modes
       - type: target-temperature
   - type: custom:climate-tile-ext-card
-    entity: climate.dummy_cooler
+    entity: climate.dummy_ac
     show_temperature_in_icon: true
-    temperature_sensor: sensor.dummy_climate_temperature
-    temp_resolution: 1
-    features:
-      - type: climate-hvac-modes
-      - type: target-temperature
-  - type: custom:climate-tile-ext-card
-    entity: climate.dummy_heater
-    show_temperature_in_icon: true
+    temperature_sensor: sensor.dummy_external_temperature_sensor
     temp_resolution: 1
     features:
       - type: climate-hvac-modes
