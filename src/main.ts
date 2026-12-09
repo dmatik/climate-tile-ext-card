@@ -28,7 +28,7 @@ if (!customElements.get("climate-tile-ext-card-editor")) {
 
 const cardDef = {
   type: "climate-tile-ext-card",
-  name: "Climate Tile Ext Card",
+  name: "Climate Tile Extension Card",
   description:
     "Extends the Home Assistant Climate Tile card with optional current temperature display in the icon circle",
   preview: true,

@@ -1,4 +1,4 @@
-# Project Guidelines — Climate Tile Ext Card
+# Project Guidelines — Climate Tile Extension Card
 
 ## Overview
 
