@@ -1,6 +1,6 @@
 {
   "name": "climate-tile-ext-card",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Home Assistant Climate Tile Card extension with temperature display in the icon circle.",
   "license": "MIT",
