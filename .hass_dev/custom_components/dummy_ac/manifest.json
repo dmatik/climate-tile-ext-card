@@ -1,0 +1,9 @@
+{
+  "domain": "dummy_ac",
+  "name": "Dummy AC",
+  "version": "1.0.0",
+  "documentation": "https://github.com/dmatik/climate-tile-ext-card",
+  "requirements": [],
+  "codeowners": [],
+  "iot_class": "local_polling"
+}

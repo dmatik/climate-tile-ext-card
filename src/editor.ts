@@ -41,6 +41,7 @@ export class ClimateTileExtCardEditor extends LitElement {
   @state() private _coreEditor: HuiTileCardEditorElement | null = null;
 
   private _coreEditorInitPromise?: Promise<void>;
+  private _coreListenerAttached = false;
   private _schemaCache?: {
     key: string;
     schema: Array<Record<string, unknown>>;
@@ -50,6 +51,7 @@ export class ClimateTileExtCardEditor extends LitElement {
 
   connectedCallback(): void {
     super.connectedCallback();
+    this._attachCoreEditorListener();
     this._ensureCoreEditor();
   }
 
@@ -87,8 +89,8 @@ export class ClimateTileExtCardEditor extends LitElement {
         if (!editor || !this.isConnected) {
           return;
         }
-        editor.addEventListener("config-changed", this._handleCoreConfigChanged);
         this._coreEditor = editor;
+        this._attachCoreEditorListener();
         if (this._config) {
           editor.setConfig(stripCustomConfig(this._config));
         }
@@ -115,14 +117,24 @@ export class ClimateTileExtCardEditor extends LitElement {
     this._syncCoreEditorProps();
   }
 
-  disconnectedCallback(): void {
-    super.disconnectedCallback();
-    if (this._coreEditor) {
-      this._coreEditor.removeEventListener(
-        "config-changed",
-        this._handleCoreConfigChanged
-      );
+  // Note: Do NOT detach listeners on disconnectedCallback(). Home Assistant
+  // disconnects the card editor while a feature sub-element editor is open,
+  // but keeps its direct `config-changed` listener on this element and invokes
+  // `this._coreEditor`'s `saveConfig` closure while disconnected. Keeping our
+  // interceptor attached ensures `type: "tile"` never leaks out of shadowRoot.
+  private _attachCoreEditorListener(): void {
+    if (!this._coreEditor || this._coreListenerAttached) {
+      return;
     }
+    this._coreEditor.addEventListener(
+      "config-changed",
+      this._handleCoreConfigChanged
+    );
+    this._coreEditor.addEventListener(
+      "edit-sub-element",
+      this._handleCoreEditSubElement
+    );
+    this._coreListenerAttached = true;
   }
 
   private _getExtensionSchema(): Array<Record<string, unknown>> {
@@ -187,12 +199,9 @@ export class ClimateTileExtCardEditor extends LitElement {
     fireEvent(this, "config-changed", { config: nextConfig });
   };
 
-  private _handleCoreConfigChanged = (ev: Event): void => {
-    ev.stopPropagation();
-    const customEv = ev as CustomEvent<{ config?: LovelaceCardConfig }>;
-    const coreConfig = customEv.detail?.config;
-    if (!coreConfig) return;
-
+  private _mergeCoreConfig(
+    coreConfig: LovelaceCardConfig
+  ): ClimateTileExtCardConfig {
     const merged: ClimateTileExtCardConfig = {
       ...coreConfig,
       type: CARD_TYPE,
@@ -210,8 +219,49 @@ export class ClimateTileExtCardEditor extends LitElement {
       merged.temperature_sensor = this._config.temperature_sensor;
     }
 
+    return merged;
+  }
+
+  private _handleCoreConfigChanged = (ev: Event): void => {
+    ev.stopPropagation();
+    const customEv = ev as CustomEvent<{ config?: LovelaceCardConfig }>;
+    const coreConfig = customEv.detail?.config;
+    if (!coreConfig) return;
+
+    const merged = this._mergeCoreConfig(coreConfig);
     this._config = merged;
     fireEvent(this, "config-changed", { config: merged });
+  };
+
+  private _handleCoreEditSubElement = (ev: Event): void => {
+    const customEv = ev as CustomEvent<{
+      config?: unknown;
+      saveConfig?: (newConfig: unknown) => unknown;
+      context?: unknown;
+      type?: string;
+    }>;
+    const detail = customEv.detail;
+    if (!detail || typeof detail.saveConfig !== "function") {
+      return;
+    }
+
+    ev.stopPropagation();
+
+    const originalSaveConfig = detail.saveConfig;
+    const wrappedSaveConfig = (newSubConfig: unknown): unknown => {
+      const result = originalSaveConfig(newSubConfig);
+      if (result && typeof result === "object" && "type" in result) {
+        const merged = this._mergeCoreConfig(result as LovelaceCardConfig);
+        this._config = merged;
+        return merged;
+      }
+      return result;
+    };
+
+    fireEvent(this, "edit-sub-element", {
+      ...detail,
+      saveConfig: wrappedSaveConfig,
+    });
   };
 
   private _computeLabelCallback = (schema: { name: string }): string => {
