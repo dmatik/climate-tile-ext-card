@@ -39,3 +39,7 @@ Use the `.agents/skills/home-assistant-card/SKILL.md` skill when creating, modif
 ## Code Review Strategy
 
 Use the `.agents/skills/code-review/SKILL.md` skill for code reviews, PR reviews, and pre-commit audits. It orchestrates three parallel read-only subagents—**UI Developer Expert**, **HA Custom Card Developer Expert**, and **Red Team Expert**—and synthesizes their findings into a single severity-ranked report.
+
+## Git Commits
+
+- Always ensure commits in this repository are authored by `Dmitry Trosman <dmatik@gmail.com>` (`git config --local user.name "Dmitry Trosman"` and `git config --local user.email "dmatik@gmail.com"`).
