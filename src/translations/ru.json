@@ -1,0 +1,6 @@
+{
+  "temperature_display": "Отображение температуры",
+  "show_temperature_in_icon": "Показывать температуру вместо иконки",
+  "temperature_sensor": "Внешний датчик температуры",
+  "temp_resolution": "Точность температуры"
+}

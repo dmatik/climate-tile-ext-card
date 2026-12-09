@@ -1,0 +1,6 @@
+{
+  "temperature_display": "Temperature Display",
+  "show_temperature_in_icon": "Show temperature instead of icon",
+  "temperature_sensor": "External temperature sensor",
+  "temp_resolution": "Temperature resolution"
+}

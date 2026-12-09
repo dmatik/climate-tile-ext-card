@@ -1,0 +1,41 @@
+# Project Guidelines — Climate Tile Ext Card
+
+## Overview
+
+Custom Home Assistant Lovelace card (`climate-tile-ext-card`) that **directly extends** Home Assistant's core Tile card (`hui-tile-card`) for `climate` entities, distributed via HACS (`hacs.json` -> `dist/climate-tile-ext-card.js`).
+
+Use the `.agents/skills/home-assistant-card/SKILL.md` skill when creating, modifying, reviewing, or debugging the card, its visual editor, or its HACS/Lovelace integration.
+
+## Tech Stack & Build
+
+- **Framework**: TypeScript + **Lit 3** (`lit`), bundled as an ES module with **Rollup** (`rollup.config.mjs`, entrypoint `src/main.ts`, output `dist/climate-tile-ext-card.js`).
+- **TypeScript**: Configured in `tsconfig.json` (`experimentalDecorators: true`, `useDefineForClassFields: false`, `strict: true`, `noEmit: true`).
+- **Build command**: `npm run build` (dev watch + serve on port 4000 via `npm run watch`).
+
+## Architecture & Conventions
+
+- **Custom Elements** (`src/main.ts`):
+  - `climate-tile-ext-card` (`ClimateTileExtCard` in `src/card.ts`)
+  - `climate-tile-ext-card-editor` (`ClimateTileExtCardEditor` in `src/editor.ts`)
+  - Registered on `window.customCards` with `preview: true` and `configurable: true`.
+- **Core Tile Card Delegation** (`src/ha-tile-loader.ts`, `src/card.ts`):
+  - Wraps the real Home Assistant `<hui-tile-card>` element created via `window.loadCardHelpers()` so all core Tile card behavior, HVAC state colors, badges, features, actions, and future HA core updates are inherited automatically.
+  - When `show_temperature_in_icon` is enabled, injects a scoped `<style>` and a `<span slot="icon" class="climate-tile-ext-temp resolution-X">` inside `<hui-tile-card>`'s `<ha-tile-icon>` (hiding `<ha-state-icon slot="icon">` while active) and inherits `--tile-icon-color` from HA's climate HVAC state colors.
+  - Uses `temperature_sensor` when configured, falling back cleanly to the standard climate icon if the external sensor is unavailable or non-numeric.
+- **Visual Editor** (`src/editor.ts`):
+  - Renders a dedicated extension section (`show_temperature_in_icon`, `temperature_sensor`, `temp_resolution`) above the real core `<hui-tile-card-editor>` (loaded via `hui-tile-card.getConfigElement()`), merging `config-changed` events while preserving `type: "custom:climate-tile-ext-card"`.
+  - Keep `src/translations/*.json` and `src/localize.ts` in sync when adding or renaming extension editor fields/options.
+- **Styles**: Separated into `src/card.styles.ts` and `src/editor.styles.ts`.
+
+## Testing & Local HA Dev
+
+- **Unit tests** (`tests/unit/*.test.ts`): Vitest with `happy-dom` (`vitest.config.ts`).
+  - Run: `npm test` (or `npm run test:coverage`)
+- **E2E tests** (`tests/e2e/card.spec.ts`): Playwright against `tests/e2e/harness/server.mjs` on `http://127.0.0.1:4173` (`playwright.config.ts`).
+  - Run: `npm run test:e2e`
+- **Full validation**: `npm run test:all` (runs unit tests, Rollup build, and Playwright E2E tests).
+- **Local Home Assistant instance**: Configured in `.hass_dev/` (Docker via `npm run start:hass`, port 8123). Do not commit untracked runtime files under `.hass_dev/` (covered by `.gitignore`).
+
+## Code Review Strategy
+
+Use the `.agents/skills/code-review/SKILL.md` skill for code reviews, PR reviews, and pre-commit audits. It orchestrates three parallel read-only subagents—**UI Developer Expert**, **HA Custom Card Developer Expert**, and **Red Team Expert**—and synthesizes their findings into a single severity-ranked report.

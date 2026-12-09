@@ -1,0 +1,164 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import "../../src/main";
+import { ClimateTileExtCard } from "../../src/card";
+import {
+  createMockHass,
+  HVAC_STATE_COLORS,
+  registerMockCoreTileElements,
+} from "../mocks/climate-mock";
+
+async function flushMicrotasks(): Promise<void> {
+  await new Promise((r) => setTimeout(r, 0));
+}
+
+describe("climate-tile-ext-card", () => {
+  beforeEach(() => {
+    document.body.innerHTML = "";
+    registerMockCoreTileElements();
+  });
+
+  it("registers custom element and window.customCards entry", () => {
+    expect(customElements.get("climate-tile-ext-card")).toBeDefined();
+    expect(
+      window.customCards.some((c) => c.type === "climate-tile-ext-card")
+    ).toBe(true);
+  });
+
+  it("validates entity and temp_resolution in setConfig", () => {
+    const card = new ClimateTileExtCard();
+    expect(() => card.setConfig({ type: "custom:climate-tile-ext-card" })).toThrow(
+      "You need to define an entity"
+    );
+    expect(() =>
+      card.setConfig({
+        type: "custom:climate-tile-ext-card",
+        entity: "climate.living_room",
+        temp_resolution: 5,
+      })
+    ).toThrow();
+  });
+
+  it("provides getStubConfig preferring climate entities", () => {
+    const hass = createMockHass();
+    const stub = ClimateTileExtCard.getStubConfig(hass);
+    expect(stub).toEqual({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      show_temperature_in_icon: true,
+      temp_resolution: 1,
+    });
+  });
+
+  it("delegates to hui-tile-card and keeps icon untouched when show_temperature_in_icon is false", async () => {
+    const card = document.createElement(
+      "climate-tile-ext-card"
+    ) as ClimateTileExtCard;
+    const hass = createMockHass();
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      features: [{ type: "climate-hvac-modes" }],
+    });
+    card.hass = hass;
+    document.body.appendChild(card);
+
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    const innerTile = card.shadowRoot?.querySelector("hui-tile-card");
+    expect(innerTile).not.toBeNull();
+    expect(card.getCardSize()).toBe(2);
+    expect(card.getGridOptions()).toEqual({
+      columns: 6,
+      rows: 2,
+      min_columns: 6,
+      min_rows: 2,
+    });
+
+    const tileIcon = innerTile?.shadowRoot?.querySelector("ha-tile-icon");
+    expect(tileIcon?.hasAttribute("data-climate-tile-ext-temp")).toBe(true);
+    expect(
+      tileIcon?.querySelector(".climate-tile-ext-temp")?.textContent
+    ).toBe("22.4°");
+
+    // Disable show_temperature_in_icon -> restores standard icon
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      show_temperature_in_icon: false,
+      features: [{ type: "climate-hvac-modes" }],
+    });
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    expect(tileIcon?.hasAttribute("data-climate-tile-ext-temp")).toBe(false);
+    expect(
+      tileIcon?.querySelector(".climate-tile-ext-temp")
+    ).toBeNull();
+  });
+
+  it("renders temperature in ha-tile-icon with HVAC state color and supports external sensor + fallback", async () => {
+    const card = document.createElement(
+      "climate-tile-ext-card"
+    ) as ClimateTileExtCard;
+    const hass = createMockHass();
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      show_temperature_in_icon: true,
+      temp_resolution: 1,
+    });
+    card.hass = hass;
+    document.body.appendChild(card);
+
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    const innerTile = card.shadowRoot?.querySelector("hui-tile-card");
+    const tileIcon = innerTile?.shadowRoot?.querySelector(
+      "ha-tile-icon"
+    ) as HTMLElement | null;
+    expect(tileIcon?.hasAttribute("data-climate-tile-ext-temp")).toBe(true);
+    expect(tileIcon?.style.getPropertyValue("--tile-icon-color")).toBe(
+      HVAC_STATE_COLORS.heat
+    );
+    const span = tileIcon?.querySelector(".climate-tile-ext-temp");
+    expect(span?.textContent).toBe("22.4°");
+    expect(span?.classList.contains("resolution-1")).toBe(true);
+
+    // Switch to external sensor with resolution 2
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      show_temperature_in_icon: true,
+      temperature_sensor: "sensor.living_room_temperature",
+      temp_resolution: 2,
+    });
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    expect(tileIcon?.querySelector(".climate-tile-ext-temp")?.textContent).toBe(
+      "21.85°"
+    );
+    expect(
+      tileIcon
+        ?.querySelector(".climate-tile-ext-temp")
+        ?.classList.contains("resolution-2")
+    ).toBe(true);
+
+    // External sensor becomes unavailable -> falls back to standard icon
+    const updatedHass = createMockHass();
+    updatedHass.states["sensor.living_room_temperature"].state = "unavailable";
+    card.hass = updatedHass;
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    expect(tileIcon?.hasAttribute("data-climate-tile-ext-temp")).toBe(false);
+    expect(tileIcon?.querySelector(".climate-tile-ext-temp")).toBeNull();
+  });
+});

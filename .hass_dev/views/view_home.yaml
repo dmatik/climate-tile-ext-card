@@ -1,0 +1,29 @@
+title: Home
+cards:
+  - type: custom:climate-tile-ext-card
+    entity: climate.hvac
+    show_temperature_in_icon: true
+    temp_resolution: 1
+    features:
+      - type: climate-hvac-modes
+      - type: target-temperature
+  - type: custom:climate-tile-ext-card
+    entity: climate.dummy_cooler
+    show_temperature_in_icon: true
+    temperature_sensor: sensor.dummy_climate_temperature
+    temp_resolution: 1
+    features:
+      - type: climate-hvac-modes
+      - type: target-temperature
+  - type: custom:climate-tile-ext-card
+    entity: climate.dummy_heater
+    show_temperature_in_icon: true
+    temp_resolution: 1
+    features:
+      - type: climate-hvac-modes
+      - type: target-temperature
+  - type: tile
+    entity: climate.hvac
+    features:
+      - type: climate-hvac-modes
+      - type: target-temperature

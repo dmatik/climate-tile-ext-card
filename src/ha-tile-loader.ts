@@ -1,0 +1,110 @@
+import type {
+  CardHelpers,
+  HuiTileCardEditorElement,
+  HuiTileCardElement,
+  LovelaceCardConfig,
+} from "./types";
+
+let loadPromise: Promise<void> | undefined;
+
+type WindowWithCardHelpers = Window & {
+  loadCardHelpers?: () => Promise<CardHelpers>;
+};
+
+export function isCoreTileCardLoaded(): boolean {
+  return Boolean(customElements.get("hui-tile-card"));
+}
+
+/**
+ * Home Assistant lazy-loads `hui-tile-card` per view. Triggering
+ * `loadCardHelpers().createCardElement({ type: "tile", ... })` ensures the
+ * core Tile card and its editor are defined even on views without core Tiles.
+ */
+export function ensureCoreTileCardLoaded(): Promise<void> {
+  if (isCoreTileCardLoaded()) {
+    return Promise.resolve();
+  }
+  if (loadPromise) {
+    return loadPromise;
+  }
+
+  loadPromise = (async () => {
+    const loadSequence = async () => {
+      try {
+        const loadCardHelpers = (window as WindowWithCardHelpers).loadCardHelpers;
+        if (loadCardHelpers) {
+          const helpers = await loadCardHelpers();
+          await Promise.resolve()
+            .then(() =>
+              helpers?.createCardElement?.({ type: "tile", entity: "sun.sun" })
+            )
+            .catch(() => undefined);
+        }
+      } catch {
+        // Fall through to customElements.whenDefined
+      }
+
+      await customElements.whenDefined("hui-tile-card").catch(() => undefined);
+    };
+
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<void>((resolve) => {
+      timeoutId = setTimeout(resolve, 3000);
+    });
+
+    try {
+      await Promise.race([loadSequence(), timeout]);
+    } finally {
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId);
+      }
+      if (!isCoreTileCardLoaded()) {
+        loadPromise = undefined;
+      }
+    }
+  })();
+
+  return loadPromise;
+}
+
+export async function createCoreTileCard(
+  config: LovelaceCardConfig
+): Promise<HuiTileCardElement | null> {
+  const loadCardHelpers = (window as WindowWithCardHelpers).loadCardHelpers;
+  if (loadCardHelpers) {
+    try {
+      const helpers = await loadCardHelpers();
+      const element = helpers?.createCardElement?.(config);
+      if (element) {
+        return element as HuiTileCardElement;
+      }
+    } catch {
+      // Fall through to direct element creation if defined
+    }
+  }
+
+  await ensureCoreTileCardLoaded();
+  if (!isCoreTileCardLoaded()) {
+    return null;
+  }
+
+  const element = document.createElement("hui-tile-card") as HuiTileCardElement;
+  element.setConfig(config);
+  return element;
+}
+
+export async function createCoreTileCardEditor(): Promise<HuiTileCardEditorElement | null> {
+  await ensureCoreTileCardLoaded();
+  const TileCardClass = customElements.get("hui-tile-card") as
+    | (CustomElementConstructor & {
+        getConfigElement?: () => HTMLElement | Promise<HTMLElement>;
+      })
+    | undefined;
+
+  if (!TileCardClass?.getConfigElement) {
+    return null;
+  }
+
+  const editor = await TileCardClass.getConfigElement();
+  return editor as HuiTileCardEditorElement;
+}

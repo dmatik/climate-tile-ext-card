@@ -1,0 +1,2 @@
+- url: http://localhost:4000/climate-tile-ext-card.js
+  type: module

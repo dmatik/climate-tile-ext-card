@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_TEMP_RESOLUTION,
+  formatTemperature,
+  getResolutionClass,
+  parseFiniteNumber,
+  parseTempResolution,
+  resolveTemperatureDisplay,
+  stripCustomConfig,
+} from "../../src/utils";
+import { createMockHass } from "../mocks/climate-mock";
+
+describe("utils", () => {
+  it("strips custom keys and sets type to tile without mutating input", () => {
+    const input = {
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      name: "AC",
+      show_temperature_in_icon: true,
+      temperature_sensor: "sensor.living_room_temperature",
+      temp_resolution: 2,
+      features: [{ type: "climate-hvac-modes" }],
+    };
+
+    const stripped = stripCustomConfig(input);
+    expect(stripped).toEqual({
+      type: "tile",
+      entity: "climate.living_room",
+      name: "AC",
+      features: [{ type: "climate-hvac-modes" }],
+    });
+    expect(input.type).toBe("custom:climate-tile-ext-card");
+    expect(input.show_temperature_in_icon).toBe(true);
+  });
+
+  it("parses and validates temp_resolution", () => {
+    expect(parseTempResolution(undefined)).toBe(DEFAULT_TEMP_RESOLUTION);
+    expect(parseTempResolution("")).toBe(DEFAULT_TEMP_RESOLUTION);
+    expect(parseTempResolution(0)).toBe(0);
+    expect(parseTempResolution("2")).toBe(2);
+    expect(() => parseTempResolution(3)).toThrow();
+    expect(() => parseTempResolution(1.5)).toThrow();
+    expect(() => parseTempResolution("abc")).toThrow();
+  });
+
+  it("parses finite numbers safely", () => {
+    expect(parseFiniteNumber(22.5)).toBe(22.5);
+    expect(parseFiniteNumber("22.5")).toBe(22.5);
+    expect(parseFiniteNumber("")).toBeNull();
+    expect(parseFiniteNumber(true)).toBeNull();
+    expect(parseFiniteNumber(NaN)).toBeNull();
+  });
+
+  it("formats temperature and resolution classes", () => {
+    expect(formatTemperature(22.6, 0)).toBe("23°");
+    expect(formatTemperature(22.64, 1)).toBe("22.6°");
+    expect(formatTemperature(22.64, 2)).toBe("22.64°");
+    expect(getResolutionClass(0)).toBe("resolution-0");
+    expect(getResolutionClass(1)).toBe("resolution-1");
+    expect(getResolutionClass(2)).toBe("resolution-2");
+  });
+
+  it("resolves temperature from climate current_temperature or external sensor", () => {
+    const hass = createMockHass();
+
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: false,
+      })
+    ).toBeNull();
+
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: true,
+        temp_resolution: 1,
+      })
+    ).toEqual({
+      text: "22.4°",
+      resolutionClass: "resolution-1",
+    });
+
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: true,
+        temperature_sensor: "sensor.living_room_temperature",
+        temp_resolution: 2,
+      })
+    ).toEqual({
+      text: "21.85°",
+      resolutionClass: "resolution-2",
+    });
+  });
+
+  it("returns null (falls back to icon) when external sensor is unavailable or non-numeric", () => {
+    const hass = createMockHass();
+    hass.states["sensor.living_room_temperature"].state = "unavailable";
+
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: true,
+        temperature_sensor: "sensor.living_room_temperature",
+      })
+    ).toBeNull();
+
+    hass.states["sensor.living_room_temperature"].state = "unknown";
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: true,
+        temperature_sensor: "sensor.living_room_temperature",
+      })
+    ).toBeNull();
+  });
+});
