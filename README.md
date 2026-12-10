@@ -33,7 +33,19 @@ A simple extension on top of Home Assistant's built-in **Tile card** for `climat
 2. Copy it to `<config>/www/climate-tile-ext-card.js`.
 3. Add `/local/climate-tile-ext-card.js` as a Lovelace resource (type: `JavaScript Module`).
 
-## Configuration
+## Usage
+
+### UI Editor
+
+This card fully supports the Home Assistant visual UI editor, so you can configure all options without editing YAML.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dmatik/climate-tile-ext-card/main/images/climate_tile_ext_card_editor_dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/dmatik/climate-tile-ext-card/main/images/climate_tile_ext_card_editor.png">
+  <img alt="Climate Tile Extension Card UI Editor" src="https://raw.githubusercontent.com/dmatik/climate-tile-ext-card/main/images/climate_tile_ext_card_editor.png" width="440">
+</picture>
+
+### Configuration Options
 
 All standard [Home Assistant Tile Card](https://www.home-assistant.io/dashboards/tile/) options and features are supported. The extension adds:
 

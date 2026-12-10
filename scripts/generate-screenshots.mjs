@@ -102,6 +102,18 @@ async function main() {
         animations: "allow",
       });
       console.log(`Saved ${path.relative(repoRoot, cardPath)}`);
+
+      await page.evaluate(() => window.__screenshots.mountEditor());
+      await waitForPaint(page);
+      const editorPath = path.join(
+        imagesDir,
+        `climate_tile_ext_card_editor${theme.suffix}.png`
+      );
+      await page.locator("#stage").screenshot({
+        path: editorPath,
+        animations: "allow",
+      });
+      console.log(`Saved ${path.relative(repoRoot, editorPath)}`);
     }
 
     if (errors.length > 0) {
