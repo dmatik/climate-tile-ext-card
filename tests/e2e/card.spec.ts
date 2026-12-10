@@ -36,6 +36,17 @@ test.describe("climate-tile-ext-card E2E", () => {
 
     await expect(tempSpan).toHaveCSS("color", "rgb(33, 150, 243)");
 
+    // Switch HVAC state to off -> uses --primary-text-color (rgb(33, 33, 33))
+    await page.evaluate(() => {
+      const card = document.querySelector("climate-tile-ext-card");
+      const hass = window.__createHass();
+      hass.states["climate.living_room"].state = "off";
+      card.hass = hass;
+    });
+
+    await expect(tempSpan).toHaveClass(/inactive/);
+    await expect(tempSpan).toHaveCSS("color", "rgb(33, 33, 33)");
+
     // Disable show_temperature_in_icon -> restores standard icon and badge
     await page.evaluate(() => {
       const card = document.querySelector("climate-tile-ext-card");

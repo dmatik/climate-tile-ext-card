@@ -39,6 +39,9 @@ export const INJECTED_ICON_STYLES = `
     color: var(--tile-icon-color);
     transition: color 180ms ease-in-out;
   }
+  .climate-tile-ext-temp.inactive {
+    color: var(--primary-text-color, var(--tile-icon-color));
+  }
   .climate-tile-ext-temp.resolution-0 {
     font-size: 18px;
   }

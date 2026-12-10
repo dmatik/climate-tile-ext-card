@@ -246,7 +246,9 @@ export class ClimateTileExtCard extends LitElement {
       tileIcon.setAttribute(TEMP_ACTIVE_ATTR, "");
     }
 
-    const expectedClass = `${TEMP_SPAN_CLASS} ${display.resolutionClass}`;
+    const expectedClass = display.isInactive
+      ? `${TEMP_SPAN_CLASS} ${display.resolutionClass} inactive`
+      : `${TEMP_SPAN_CLASS} ${display.resolutionClass}`;
     if (existingSpan) {
       if (existingSpan.className !== expectedClass) {
         existingSpan.className = expectedClass;

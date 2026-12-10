@@ -144,7 +144,7 @@ export class ClimateTileExtCardEditor extends LitElement {
       return this._schemaCache.schema;
     }
 
-    const schema: Array<Record<string, unknown>> = [
+    const innerSchema: Array<Record<string, unknown>> = [
       {
         name: "show_temperature_in_icon",
         selector: { boolean: {} },
@@ -152,7 +152,7 @@ export class ClimateTileExtCardEditor extends LitElement {
     ];
 
     if (showTemp) {
-      schema.push(
+      innerSchema.push(
         {
           name: "temperature_sensor",
           selector: {
@@ -174,6 +174,18 @@ export class ClimateTileExtCardEditor extends LitElement {
         }
       );
     }
+
+    const schema: Array<Record<string, unknown>> = [
+      {
+        name: "temperature_display",
+        type: "expandable",
+        title: localizeField(this.hass, "temperature_display"),
+        icon: "mdi:thermometer",
+        expanded: true,
+        flatten: true,
+        schema: innerSchema,
+      },
+    ];
 
     this._schemaCache = { key: cacheKey, schema };
     return schema;
@@ -291,23 +303,13 @@ export class ClimateTileExtCardEditor extends LitElement {
 
     return html`
       <div class="card-config">
-        <ha-expansion-panel
-          outlined
-          expanded
-          data-section="temperature-display"
-          .header=${localizeField(this.hass, "temperature_display")}
-        >
-          <ha-icon slot="leading-icon" icon="mdi:thermometer"></ha-icon>
-          <div class="panel-content">
-            <ha-form
-              .hass=${this.hass}
-              .data=${this._config}
-              .schema=${this._getExtensionSchema()}
-              .computeLabel=${this._computeLabelCallback}
-              @value-changed=${this._handleExtensionValueChanged}
-            ></ha-form>
-          </div>
-        </ha-expansion-panel>
+        <ha-form
+          .hass=${this.hass}
+          .data=${this._config}
+          .schema=${this._getExtensionSchema()}
+          .computeLabel=${this._computeLabelCallback}
+          @value-changed=${this._handleExtensionValueChanged}
+        ></ha-form>
 
         ${this._coreEditor ? html`${this._coreEditor}` : nothing}
       </div>

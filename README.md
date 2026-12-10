@@ -16,7 +16,7 @@ Because it wraps and delegates to Home Assistant's real `hui-tile-card` and `hui
 ## Features
 
 - **100% Core Tile Card Compatibility**: Inherits every feature, layout, and future update of Home Assistant's native `tile` card.
-- **Current Temperature in Icon Circle** (`show_temperature_in_icon`): Optionally replaces the main icon inside the circular badge with the current temperature, styled cleanly with tabular numerals and automatically colored using Home Assistant's climate HVAC state colors (`heat`, `cool`, `auto`, `dry`, `fan_only`, `off`, `unavailable`).
+- **Current Temperature in Icon Circle** (`show_temperature_in_icon`): Optionally replaces the main icon inside the circular badge with the current temperature, styled cleanly with tabular numerals and automatically colored using Home Assistant's climate HVAC state colors (`heat`, `cool`, `auto`, `dry`, `fan_only`), or the primary text color when `off`/inactive for readability.
 - **External Temperature Sensor** (`temperature_sensor`): Optionally use any `sensor.*` entity for the displayed temperature instead of the climate entity's `current_temperature` attribute (falls back to the standard climate icon if the sensor is unavailable).
 - **Configurable Precision** (`temp_resolution`): Choose `0`, `1` (default), or `2` decimal places with matching font scaling (`18px`, `15px`, `12px`).
 - **Full Visual Editor Support**: Includes a dedicated **Temperature Display** section alongside the full native Home Assistant Tile Card editor.

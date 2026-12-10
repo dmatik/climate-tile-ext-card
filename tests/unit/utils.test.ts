@@ -3,6 +3,7 @@ import {
   DEFAULT_TEMP_RESOLUTION,
   formatTemperature,
   getResolutionClass,
+  isEntityInactive,
   parseFiniteNumber,
   parseTempResolution,
   resolveTemperatureDisplay,
@@ -79,6 +80,7 @@ describe("utils", () => {
     ).toEqual({
       text: "22.4°",
       resolutionClass: "resolution-1",
+      isInactive: false,
     });
 
     expect(
@@ -91,7 +93,46 @@ describe("utils", () => {
     ).toEqual({
       text: "21.85°",
       resolutionClass: "resolution-2",
+      isInactive: false,
     });
+  });
+
+  it("detects inactive entity states including off, unavailable, unknown, and missing", () => {
+    const hass = createMockHass();
+    expect(isEntityInactive(hass, "climate.living_room")).toBe(false);
+    expect(isEntityInactive(hass, "climate.missing")).toBe(true);
+    expect(isEntityInactive(undefined, "climate.living_room")).toBe(true);
+
+    hass.states["climate.living_room"].state = "off";
+    expect(isEntityInactive(hass, "climate.living_room")).toBe(true);
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: true,
+      })
+    ).toEqual({
+      text: "22.4°",
+      resolutionClass: "resolution-1",
+      isInactive: true,
+    });
+
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: true,
+        temperature_sensor: "sensor.living_room_temperature",
+      })
+    ).toEqual({
+      text: "21.9°",
+      resolutionClass: "resolution-1",
+      isInactive: true,
+    });
+
+    hass.states["climate.living_room"].state = "unavailable";
+    expect(isEntityInactive(hass, "climate.living_room")).toBe(true);
+
+    hass.states["climate.living_room"].state = "unknown";
+    expect(isEntityInactive(hass, "climate.living_room")).toBe(true);
   });
 
   it("returns null (falls back to icon) when external sensor is unavailable or non-numeric", () => {

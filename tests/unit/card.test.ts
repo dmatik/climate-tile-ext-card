@@ -128,6 +128,35 @@ describe("climate-tile-ext-card", () => {
     const span = tileIcon?.querySelector(".climate-tile-ext-temp");
     expect(span?.textContent).toBe("22.4°");
     expect(span?.classList.contains("resolution-1")).toBe(true);
+    expect(span?.classList.contains("inactive")).toBe(false);
+
+    // Switch climate entity to off -> adds .inactive class
+    const offHass = createMockHass();
+    offHass.states["climate.living_room"].state = "off";
+    card.hass = offHass;
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    expect(
+      tileIcon
+        ?.querySelector(".climate-tile-ext-temp")
+        ?.classList.contains("inactive")
+    ).toBe(true);
+
+    // Switch back to cool -> removes .inactive class
+    const coolHass = createMockHass();
+    coolHass.states["climate.living_room"].state = "cool";
+    card.hass = coolHass;
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    expect(
+      tileIcon
+        ?.querySelector(".climate-tile-ext-temp")
+        ?.classList.contains("inactive")
+    ).toBe(false);
 
     // Switch to external sensor with resolution 2
     card.setConfig({

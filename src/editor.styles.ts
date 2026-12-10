@@ -6,10 +6,4 @@ export default css`
     flex-direction: column;
     gap: 16px;
   }
-  ha-expansion-panel {
-    border-radius: 8px;
-  }
-  .panel-content {
-    padding: 12px 16px 16px;
-  }
 `;
