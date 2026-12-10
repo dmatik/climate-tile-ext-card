@@ -16,7 +16,10 @@
         --secondary-text-color: #727272;
         --primary-background-color: #fafafa;
         --card-background-color: #ffffff;
+        --primary-color: #03a9f4;
         --divider-color: rgba(0, 0, 0, 0.12);
+        --outline-color: rgba(0, 0, 0, 0.12);
+        --mdc-text-field-fill-color: rgba(0, 0, 0, 0.05);
         --rgb-primary-text-color: 33, 33, 33;
         --ha-card-background: #ffffff;
         --ha-card-border-radius: 12px;
@@ -46,7 +49,10 @@
         --secondary-text-color: #9b9b9b;
         --primary-background-color: #111111;
         --card-background-color: #1c1c1c;
+        --primary-color: #03a9f4;
         --divider-color: rgba(225, 225, 225, 0.12);
+        --outline-color: rgba(225, 225, 225, 0.12);
+        --mdc-text-field-fill-color: rgba(225, 225, 225, 0.06);
         --rgb-primary-text-color: 225, 225, 225;
         --ha-card-background: #1c1c1c;
         --ha-card-border-color: rgba(225, 225, 225, 0.12);
@@ -58,6 +64,11 @@
         width: 340px;
         padding: 12px;
         background: var(--primary-background-color);
+      }
+      #stage.editor-stage {
+        width: 440px;
+        padding: 16px;
+        background: var(--card-background-color);
       }
     </style>
   </head>
@@ -72,6 +83,7 @@
         },
         async mountCard() {
           const stage = document.getElementById("stage");
+          stage.className = "card-stage";
           stage.innerHTML = "";
           const hass = window.__createHass();
 
@@ -108,6 +120,33 @@
           stage.appendChild(card2);
 
           await new Promise((r) => setTimeout(r, 50));
+        },
+        async mountEditor() {
+          const stage = document.getElementById("stage");
+          stage.className = "editor-stage";
+          stage.innerHTML = "";
+
+          const hass = window.__createHass({
+            localize: (k) =>
+              k === "ui.panel.lovelace.editor.card.config.optional"
+                ? "optional"
+                : k,
+          });
+
+          const editor = document.createElement("climate-tile-ext-card-editor");
+          editor.hass = hass;
+          editor.setConfig({
+            type: "custom:climate-tile-ext-card",
+            entity: "climate.living_room",
+            show_temperature_in_icon: true,
+            temp_resolution: 1,
+          });
+          stage.appendChild(editor);
+
+          if (editor.updateComplete) {
+            await editor.updateComplete;
+          }
+          await new Promise((r) => setTimeout(r, 80));
         },
       };
     </script>
