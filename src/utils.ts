@@ -17,6 +17,20 @@ export const CUSTOM_CONFIG_KEYS = [
 export interface TemperatureDisplay {
   text: string;
   resolutionClass: "resolution-0" | "resolution-1" | "resolution-2";
+  isInactive: boolean;
+}
+
+const INACTIVE_ENTITY_STATES = new Set(["off", "unavailable", "unknown"]);
+
+export function isEntityInactive(
+  hass: HomeAssistant | undefined,
+  entityId: string | undefined
+): boolean {
+  if (!hass || !entityId) {
+    return true;
+  }
+  const state = hass.states?.[entityId]?.state;
+  return !state || INACTIVE_ENTITY_STATES.has(state);
 }
 
 export function parseFiniteNumber(value: unknown): number | null {
@@ -144,5 +158,9 @@ export function resolveTemperatureDisplay(
   return {
     text: formatTemperature(numericValue, resolution),
     resolutionClass: getResolutionClass(resolution),
+    isInactive: isEntityInactive(
+      hass,
+      typeof config.entity === "string" ? config.entity : undefined
+    ),
   };
 }
