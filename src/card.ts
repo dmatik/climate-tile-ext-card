@@ -4,7 +4,7 @@ import styles, {
   INJECTED_ICON_STYLES,
   INJECTED_TILE_ICON_SHADOW_STYLES,
 } from "./card.styles";
-import { createCoreTileCard } from "./ha-tile-loader";
+import { createCoreTileCard, isCoreTileCardLoaded } from "./ha-tile-loader";
 import type {
   ClimateTileExtCardConfig,
   HomeAssistant,
@@ -107,6 +107,19 @@ export class ClimateTileExtCard extends LitElement {
       this._tileCard.setConfig(stripCustomConfig(normalizedConfig));
       this._syncTileProperties();
       this._scheduleSync();
+    } else if (isCoreTileCardLoaded()) {
+      const card = document.createElement("hui-tile-card") as HuiTileCardElement;
+      if (typeof card.setConfig === "function") {
+        card.setConfig(stripCustomConfig(normalizedConfig));
+        this._tileCard = card;
+        this._syncTileProperties();
+        if (this.isConnected) {
+          this._attachObserver();
+          this._scheduleSync();
+        }
+      } else if (this.isConnected) {
+        this._ensureTileCard();
+      }
     } else if (this.isConnected) {
       this._ensureTileCard();
     }
@@ -118,6 +131,9 @@ export class ClimateTileExtCard extends LitElement {
     }
     if (this._tileCard) {
       this._syncTileProperties();
+      if (!this._tileObserver && this._tileCard.shadowRoot && this.isConnected) {
+        this._attachObserver();
+      }
       this._scheduleSync();
     }
   }
@@ -131,13 +147,17 @@ export class ClimateTileExtCard extends LitElement {
     this._tileInitPromise = (async () => {
       try {
         const card = await createCoreTileCard(initialConfig);
-        if (!card || !this.isConnected) {
+        if (
+          !card ||
+          !this.isConnected ||
+          typeof card.setConfig !== "function"
+        ) {
           return;
         }
-        this._tileCard = card;
         if (this.config) {
           card.setConfig(stripCustomConfig(this.config));
         }
+        this._tileCard = card;
         this._syncTileProperties();
         this._attachObserver();
         this._scheduleSync();
@@ -207,6 +227,10 @@ export class ClimateTileExtCard extends LitElement {
     const shadow = this._tileCard?.shadowRoot;
     if (!shadow) return;
 
+    if (!this._tileObserver && this.isConnected) {
+      this._attachObserver();
+    }
+
     if (!shadow.querySelector(`style[${INJECTED_STYLE_ATTR}]`)) {
       const styleEl = document.createElement("style");
       styleEl.setAttribute(INJECTED_STYLE_ATTR, "");
@@ -272,26 +296,33 @@ export class ClimateTileExtCard extends LitElement {
     return html`${this._tileCard}`;
   }
 
+  private _getFallbackRows(): number {
+    const isVertical = Boolean(this.config?.vertical);
+    const features = this.config?.features;
+    const featureCount = Array.isArray(features) ? features.length : 0;
+    const isInline =
+      !isVertical && this.config?.features_position === "inline";
+    return (isVertical ? 2 : 1) + (isInline ? 0 : featureCount);
+  }
+
   getCardSize(): number | Promise<number> {
     if (this._tileCard?.getCardSize) {
       return this._tileCard.getCardSize();
     }
-    const features = this.config?.features;
-    const hasFeatures = Array.isArray(features) && features.length > 0;
-    return hasFeatures ? 2 : 1;
+    return this._getFallbackRows();
   }
 
   getGridOptions(): Record<string, unknown> {
     if (this._tileCard?.getGridOptions) {
       return this._tileCard.getGridOptions();
     }
-    const features = this.config?.features;
-    const hasFeatures = Array.isArray(features) && features.length > 0;
-    const rows = hasFeatures ? 2 : 1;
+    const isVertical = Boolean(this.config?.vertical);
+    const columns = isVertical ? 3 : 6;
+    const rows = this._getFallbackRows();
     return {
-      columns: 6,
+      columns,
       rows,
-      min_columns: 6,
+      min_columns: columns,
       min_rows: rows,
     };
   }

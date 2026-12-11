@@ -160,4 +160,85 @@ describe("climate-tile-ext-card-editor", () => {
       temp_resolution: 1,
     });
   });
+
+  it("clears temperature_sensor and validates temp_resolution on ha-form value-changed", async () => {
+    const editor = document.createElement(
+      "climate-tile-ext-card-editor"
+    ) as ClimateTileExtCardEditor;
+    editor.hass = createMockHass();
+    editor.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      show_temperature_in_icon: true,
+      temperature_sensor: "sensor.living_room_temperature",
+      temp_resolution: 2,
+    });
+    document.body.appendChild(editor);
+
+    await flushMicrotasks();
+    await editor.updateComplete;
+
+    const haForm = editor.shadowRoot?.querySelector("ha-form");
+    expect(haForm).not.toBeNull();
+
+    const onConfigChanged = vi.fn();
+    editor.addEventListener("config-changed", onConfigChanged);
+
+    // 1. Omitting temperature_sensor (clearing optional entity selector) removes it
+    haForm?.dispatchEvent(
+      new CustomEvent("value-changed", {
+        bubbles: true,
+        composed: true,
+        detail: {
+          value: {
+            show_temperature_in_icon: true,
+            temp_resolution: 2,
+          },
+        },
+      })
+    );
+    expect(onConfigChanged).toHaveBeenCalledTimes(1);
+    expect(
+      "temperature_sensor" in onConfigChanged.mock.calls[0][0].detail.config
+    ).toBe(false);
+
+    // 2. Setting undefined or blank string also clears it, and invalid temp_resolution falls back
+    haForm?.dispatchEvent(
+      new CustomEvent("value-changed", {
+        bubbles: true,
+        composed: true,
+        detail: {
+          value: {
+            show_temperature_in_icon: true,
+            temperature_sensor: undefined,
+            temp_resolution: 9,
+          },
+        },
+      })
+    );
+    expect(onConfigChanged).toHaveBeenCalledTimes(2);
+    const secondConfig = onConfigChanged.mock.calls[1][0].detail.config;
+    expect("temperature_sensor" in secondConfig).toBe(false);
+    expect(secondConfig.temp_resolution).toBe(2);
+
+    // 3. Valid trimmed sensor string is preserved
+    haForm?.dispatchEvent(
+      new CustomEvent("value-changed", {
+        bubbles: true,
+        composed: true,
+        detail: {
+          value: {
+            show_temperature_in_icon: true,
+            temperature_sensor: " sensor.living_room_temperature ",
+            temp_resolution: 0,
+          },
+        },
+      })
+    );
+    expect(onConfigChanged).toHaveBeenCalledTimes(3);
+    expect(onConfigChanged.mock.calls[2][0].detail.config).toMatchObject({
+      temperature_sensor: "sensor.living_room_temperature",
+      temp_resolution: 0,
+    });
+  });
 });

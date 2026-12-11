@@ -196,4 +196,97 @@ describe("climate-tile-ext-card", () => {
     expect(cssText).toMatch(/:host\s*\{[^}]*height:\s*100%/s);
     expect(cssText).toMatch(/hui-tile-card\s*\{[^}]*height:\s*100%/s);
   });
+
+  it("computes accurate fallback grid options and card size before _tileCard is created", () => {
+    const card = new ClimateTileExtCard();
+    card.config = {
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      features: [
+        { type: "target-temperature" },
+        { type: "climate-hvac-modes" },
+      ],
+    };
+    expect(card.getCardSize()).toBe(3);
+    expect(card.getGridOptions()).toEqual({
+      columns: 6,
+      rows: 3,
+      min_columns: 6,
+      min_rows: 3,
+    });
+
+    card.config = {
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      vertical: true,
+      features: [{ type: "climate-hvac-modes" }],
+    };
+    expect(card.getCardSize()).toBe(3);
+    expect(card.getGridOptions()).toEqual({
+      columns: 3,
+      rows: 3,
+      min_columns: 3,
+      min_rows: 3,
+    });
+
+    card.config = {
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      features_position: "inline",
+      features: [{ type: "climate-hvac-modes" }],
+    };
+    expect(card.getCardSize()).toBe(1);
+    expect(card.getGridOptions()).toEqual({
+      columns: 6,
+      rows: 1,
+      min_columns: 6,
+      min_rows: 1,
+    });
+  });
+
+  it("attaches MutationObserver even when inner tile card creates shadowRoot on connectedCallback", async () => {
+    const card = document.createElement(
+      "climate-tile-ext-card"
+    ) as ClimateTileExtCard;
+    const hass = createMockHass();
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      show_temperature_in_icon: true,
+      temp_resolution: 1,
+    });
+    card.hass = hass;
+
+    // Simulate a real LitElement hui-tile-card whose shadowRoot is null until connected
+    const innerTile = (card as unknown as { _tileCard: HTMLElement })._tileCard;
+    const realShadow = innerTile.shadowRoot;
+    let connected = false;
+    Object.defineProperty(innerTile, "shadowRoot", {
+      configurable: true,
+      get: () => (connected ? realShadow : null),
+    });
+
+    document.body.appendChild(card);
+    connected = true;
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    const tileIcon = realShadow?.querySelector("ha-tile-icon");
+    expect(tileIcon?.querySelector(".climate-tile-ext-temp")?.textContent).toBe(
+      "22.4°"
+    );
+
+    // Simulate hui-tile-card re-rendering and replacing ha-tile-icon asynchronously
+    const newTileIcon = document.createElement("ha-tile-icon");
+    newTileIcon.setAttribute("slot", "icon");
+    const stateIcon = document.createElement("ha-state-icon");
+    stateIcon.setAttribute("slot", "icon");
+    newTileIcon.appendChild(stateIcon);
+    tileIcon?.replaceWith(newTileIcon);
+
+    await flushMicrotasks();
+    expect(newTileIcon.querySelector(".climate-tile-ext-temp")?.textContent).toBe(
+      "22.4°"
+    );
+  });
 });
