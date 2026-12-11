@@ -595,6 +595,18 @@ if (!customElements.get("hui-tile-card")) {
 
         let card = this.shadowRoot.querySelector("ha-card");
         if (!card) {
+          const style = document.createElement("style");
+          style.textContent = `
+            :host {
+              display: block;
+              height: 100%;
+            }
+            ha-card {
+              height: 100%;
+            }
+          `;
+          this.shadowRoot.appendChild(style);
+
           card = document.createElement("ha-card");
           const container = document.createElement("ha-tile-container");
           const tileIcon = document.createElement("ha-tile-icon");

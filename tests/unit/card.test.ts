@@ -190,4 +190,10 @@ describe("climate-tile-ext-card", () => {
     expect(tileIcon?.hasAttribute("data-climate-tile-ext-temp")).toBe(false);
     expect(tileIcon?.querySelector(".climate-tile-ext-temp")).toBeNull();
   });
+
+  it("sets height: 100% on :host and hui-tile-card so Grid cells stretch while Masonry stays intrinsic", () => {
+    const cssText = ClimateTileExtCard.styles.cssText;
+    expect(cssText).toMatch(/:host\s*\{[^}]*height:\s*100%/s);
+    expect(cssText).toMatch(/hui-tile-card\s*\{[^}]*height:\s*100%/s);
+  });
 });
