@@ -38,6 +38,9 @@ export class ClimateTileExtCard extends LitElement {
   private _whenDefinedHooked = false;
   private _tileObserver?: MutationObserver;
   private _syncScheduled = false;
+  private _lastSyncedConfig?: ClimateTileExtCardConfig;
+  private _lastSyncedEntityState?: unknown;
+  private _lastSyncedSensorState?: unknown;
 
   static styles = styles;
 
@@ -146,7 +149,9 @@ export class ClimateTileExtCard extends LitElement {
       if (!this._tileObserver && this._tileCard.shadowRoot && this.isConnected) {
         this._attachObserver();
       }
-      this._scheduleSync();
+      if (this._shouldSyncTemperature(changedProperties)) {
+        this._scheduleSync();
+      }
     }
   }
 
@@ -204,6 +209,24 @@ export class ClimateTileExtCard extends LitElement {
         }
       })
       .catch(() => undefined);
+  }
+
+  private _shouldSyncTemperature(changedProperties: PropertyValues): boolean {
+    if (
+      changedProperties.has("config") ||
+      changedProperties.has("_tileCard")
+    ) {
+      return true;
+    }
+    const entityId = this.config?.entity;
+    const sensorId = this.config?.temperature_sensor;
+    const entityState = entityId ? this.hass?.states?.[entityId] : undefined;
+    const sensorState = sensorId ? this.hass?.states?.[sensorId] : undefined;
+    return (
+      this.config !== this._lastSyncedConfig ||
+      entityState !== this._lastSyncedEntityState ||
+      sensorState !== this._lastSyncedSensorState
+    );
   }
 
   private _syncTileProperties(): void {
@@ -288,6 +311,16 @@ export class ClimateTileExtCard extends LitElement {
       tileIcon.shadowRoot.appendChild(iconStyleEl);
     }
 
+    const entityId = this.config?.entity;
+    const sensorId = this.config?.temperature_sensor;
+    this._lastSyncedConfig = this.config;
+    this._lastSyncedEntityState = entityId
+      ? this.hass?.states?.[entityId]
+      : undefined;
+    this._lastSyncedSensorState = sensorId
+      ? this.hass?.states?.[sensorId]
+      : undefined;
+
     const display = resolveTemperatureDisplay(this.hass, this.config);
     const existingSpan = tileIcon.querySelector(
       `:scope > span.${TEMP_SPAN_CLASS}[slot="icon"]`
@@ -329,6 +362,7 @@ export class ClimateTileExtCard extends LitElement {
     } else {
       const span = document.createElement("span");
       span.setAttribute("slot", "icon");
+      span.setAttribute("aria-hidden", "true");
       span.className = expectedClass;
       span.textContent = display.text;
       tileIcon.appendChild(span);

@@ -395,4 +395,56 @@ describe("climate-tile-ext-card", () => {
 
     expect(card.shadowRoot?.querySelector("hui-tile-card")).not.toBeNull();
   });
+
+  it("sets aria-hidden='true' on temperature span, forwards layout/preview, and skips sync on unrelated hass updates", async () => {
+    const card = document.createElement(
+      "climate-tile-ext-card"
+    ) as ClimateTileExtCard;
+    const hass = createMockHass();
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+    });
+    card.hass = hass;
+    card.layout = "grid";
+    card.preview = true;
+    document.body.appendChild(card);
+
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    const innerTile = card.shadowRoot?.querySelector("hui-tile-card") as
+      | (HTMLElement & { layout?: string; preview?: boolean })
+      | null;
+    expect(innerTile?.layout).toBe("grid");
+    expect(innerTile?.preview).toBe(true);
+
+    const span = innerTile?.shadowRoot?.querySelector(".climate-tile-ext-temp");
+    expect(span?.getAttribute("aria-hidden")).toBe("true");
+
+    // Spy on _syncTemperatureIcon to verify unrelated hass updates do not trigger DOM sync
+    const syncSpy = vi.spyOn(
+      card as unknown as { _syncTemperatureIcon: () => void },
+      "_syncTemperatureIcon"
+    );
+    card.hass = {
+      ...hass,
+      states: {
+        ...hass.states,
+        "light.unrelated": {
+          entity_id: "light.unrelated",
+          state: "on",
+          attributes: {},
+          last_changed: "2026-01-01T00:00:00Z",
+          last_updated: "2026-01-01T00:00:00Z",
+          context: { id: "3", parent_id: null, user_id: null },
+        },
+      },
+    };
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    expect(syncSpy).not.toHaveBeenCalled();
+  });
 });
