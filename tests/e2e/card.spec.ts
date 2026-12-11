@@ -74,7 +74,7 @@ test.describe("climate-tile-ext-card E2E", () => {
         entity: "climate.living_room",
         show_temperature_in_icon: true,
         temperature_sensor: "sensor.living_room_temperature",
-        temp_resolution: 2,
+        temp_resolution: 1,
       });
       card.hass = window.__createHass();
       mount.appendChild(card);
@@ -82,8 +82,8 @@ test.describe("climate-tile-ext-card E2E", () => {
 
     const tempSpan = page.locator("climate-tile-ext-card .climate-tile-ext-temp");
     const badge = page.locator('climate-tile-ext-card ha-tile-badge[slot="badge"]');
-    await expect(tempSpan).toHaveText("21.85°");
-    await expect(tempSpan).toHaveClass(/resolution-2/);
+    await expect(tempSpan).toHaveText("21.9°");
+    await expect(tempSpan).toHaveClass(/resolution-1/);
     await expect(badge).toBeHidden();
 
     // External sensor becomes unavailable -> falls back to standard icon and badge

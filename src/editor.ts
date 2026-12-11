@@ -166,7 +166,7 @@ export class ClimateTileExtCardEditor extends LitElement {
           selector: {
             number: {
               min: 0,
-              max: 2,
+              max: 1,
               step: 1,
               mode: "slider",
             },

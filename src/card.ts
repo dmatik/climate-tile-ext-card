@@ -31,7 +31,11 @@ export class ClimateTileExtCard extends LitElement {
 
   @state() private _tileCard: HuiTileCardElement | null = null;
 
+  private static readonly _MAX_TILE_INIT_RETRIES = 3;
+
   private _tileInitPromise?: Promise<void>;
+  private _tileInitRetries = 0;
+  private _whenDefinedHooked = false;
   private _tileObserver?: MutationObserver;
   private _syncScheduled = false;
 
@@ -102,6 +106,7 @@ export class ClimateTileExtCard extends LitElement {
     }
 
     this.config = normalizedConfig;
+    this._tileInitRetries = 0;
 
     if (this._tileCard) {
       this._tileCard.setConfig(stripCustomConfig(normalizedConfig));
@@ -126,7 +131,14 @@ export class ClimateTileExtCard extends LitElement {
   }
 
   protected updated(changedProperties: PropertyValues): void {
-    if (changedProperties.has("config") && this.config && !this._tileCard) {
+    if (
+      this.isConnected &&
+      this.config &&
+      !this._tileCard &&
+      !this._tileInitPromise &&
+      (changedProperties.has("config") ||
+        this._tileInitRetries < ClimateTileExtCard._MAX_TILE_INIT_RETRIES)
+    ) {
       this._ensureTileCard();
     }
     if (this._tileCard) {
@@ -158,6 +170,7 @@ export class ClimateTileExtCard extends LitElement {
           card.setConfig(stripCustomConfig(this.config));
         }
         this._tileCard = card;
+        this._tileInitRetries = 0;
         this._syncTileProperties();
         this._attachObserver();
         this._scheduleSync();
@@ -165,8 +178,32 @@ export class ClimateTileExtCard extends LitElement {
         // Ignore initialization errors
       } finally {
         this._tileInitPromise = undefined;
+        if (!this._tileCard) {
+          this._tileInitRetries += 1;
+          this._hookWhenDefinedRetry();
+        }
       }
     })();
+  }
+
+  private _hookWhenDefinedRetry(): void {
+    if (
+      this._whenDefinedHooked ||
+      isCoreTileCardLoaded() ||
+      typeof customElements === "undefined" ||
+      typeof customElements.whenDefined !== "function"
+    ) {
+      return;
+    }
+    this._whenDefinedHooked = true;
+    customElements
+      .whenDefined("hui-tile-card")
+      .then(() => {
+        if (this.isConnected && this.config && !this._tileCard) {
+          this._ensureTileCard();
+        }
+      })
+      .catch(() => undefined);
   }
 
   private _syncTileProperties(): void {
@@ -270,9 +307,18 @@ export class ClimateTileExtCard extends LitElement {
       tileIcon.setAttribute(TEMP_ACTIVE_ATTR, "");
     }
 
-    const expectedClass = display.isInactive
-      ? `${TEMP_SPAN_CLASS} ${display.resolutionClass} inactive`
-      : `${TEMP_SPAN_CLASS} ${display.resolutionClass}`;
+    const isCompact =
+      (display.resolutionClass === "resolution-0" &&
+        display.text.length >= 4) ||
+      (display.resolutionClass === "resolution-1" && display.text.length >= 6);
+    const classList = [TEMP_SPAN_CLASS, display.resolutionClass];
+    if (isCompact) {
+      classList.push("compact");
+    }
+    if (display.isInactive) {
+      classList.push("inactive");
+    }
+    const expectedClass = classList.join(" ");
     if (existingSpan) {
       if (existingSpan.className !== expectedClass) {
         existingSpan.className = expectedClass;

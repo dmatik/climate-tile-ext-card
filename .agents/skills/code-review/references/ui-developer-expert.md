@@ -13,7 +13,7 @@ You are reviewing `climate-tile-ext-card` through the lens of an expert Frontend
    - Inspect `src/card.styles.ts` and `src/editor.styles.ts`.
    - Inherit `--tile-icon-color` from `<ha-tile-icon>` (which HA core sets from climate HVAC state colors or user-configured color) rather than hardcoding colors.
    - Ensure readability and contrast in both **light and dark themes** and custom HA themes.
-   - Keep `.climate-tile-ext-temp` typography (`resolution-0`: 18px, `resolution-1`: 15px, `resolution-2`: 12px, `tabular-nums`, `direction: ltr`) centered and crisp inside the circular icon.
+   - Keep `.climate-tile-ext-temp` typography (`resolution-0`: 18px, `resolution-1`: 15px, `tabular-nums`, `direction: ltr`) centered and crisp inside the circular icon.
 
 3. **Layout, Responsiveness & RTL Support**
    - Verify behavior across HA **Sections** (grid), **Masonry**, and narrow mobile viewports.

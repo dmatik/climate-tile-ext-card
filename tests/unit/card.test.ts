@@ -1,6 +1,8 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../../src/main";
 import { ClimateTileExtCard } from "../../src/card";
+import { INJECTED_ICON_STYLES } from "../../src/card.styles";
+import * as haTileLoader from "../../src/ha-tile-loader";
 import {
   createMockHass,
   HVAC_STATE_COLORS,
@@ -29,6 +31,13 @@ describe("climate-tile-ext-card", () => {
     expect(() => card.setConfig({ type: "custom:climate-tile-ext-card" })).toThrow(
       "You need to define an entity"
     );
+    expect(() =>
+      card.setConfig({
+        type: "custom:climate-tile-ext-card",
+        entity: "climate.living_room",
+        temp_resolution: 2,
+      })
+    ).toThrow();
     expect(() =>
       card.setConfig({
         type: "custom:climate-tile-ext-card",
@@ -158,25 +167,25 @@ describe("climate-tile-ext-card", () => {
         ?.classList.contains("inactive")
     ).toBe(false);
 
-    // Switch to external sensor with resolution 2
+    // Switch to external sensor with resolution 0
     card.setConfig({
       type: "custom:climate-tile-ext-card",
       entity: "climate.living_room",
       show_temperature_in_icon: true,
       temperature_sensor: "sensor.living_room_temperature",
-      temp_resolution: 2,
+      temp_resolution: 0,
     });
     await flushMicrotasks();
     await card.updateComplete;
     await flushMicrotasks();
 
     expect(tileIcon?.querySelector(".climate-tile-ext-temp")?.textContent).toBe(
-      "21.85°"
+      "22°"
     );
     expect(
       tileIcon
         ?.querySelector(".climate-tile-ext-temp")
-        ?.classList.contains("resolution-2")
+        ?.classList.contains("resolution-0")
     ).toBe(true);
 
     // External sensor becomes unavailable -> falls back to standard icon
@@ -288,5 +297,102 @@ describe("climate-tile-ext-card", () => {
     expect(newTileIcon.querySelector(".climate-tile-ext-temp")?.textContent).toBe(
       "22.4°"
     );
+  });
+
+  it("applies user-select: none, pointer-events: none, and compact class only for negative/3-digit resolution-0 and resolution-1", async () => {
+    expect(INJECTED_ICON_STYLES).toContain("user-select: none;");
+    expect(INJECTED_ICON_STYLES).toContain("-webkit-user-select: none;");
+    expect(INJECTED_ICON_STYLES).toContain("pointer-events: none;");
+    expect(INJECTED_ICON_STYLES).toContain(".climate-tile-ext-temp.resolution-0.compact");
+    expect(INJECTED_ICON_STYLES).toContain(".climate-tile-ext-temp.resolution-1.compact");
+    expect(INJECTED_ICON_STYLES).not.toContain("resolution-2");
+
+    const card = document.createElement(
+      "climate-tile-ext-card"
+    ) as ClimateTileExtCard;
+    const hass = createMockHass();
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      temp_resolution: 0,
+    });
+    card.hass = hass;
+    document.body.appendChild(card);
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    const getSpan = () =>
+      card.shadowRoot
+        ?.querySelector("hui-tile-card")
+        ?.shadowRoot?.querySelector(".climate-tile-ext-temp");
+
+    // resolution-0 positive 2-digit (22°) -> NOT compact (keeps 18px)
+    expect(getSpan()?.textContent).toBe("22°");
+    expect(getSpan()?.classList.contains("compact")).toBe(false);
+
+    // resolution-0 negative 2-digit (-12°) -> compact
+    const negHass = createMockHass();
+    negHass.states["climate.living_room"].attributes.current_temperature = -12;
+    card.hass = negHass;
+    await flushMicrotasks();
+    expect(getSpan()?.textContent).toBe("-12°");
+    expect(getSpan()?.classList.contains("compact")).toBe(true);
+
+    // resolution-1 positive 2-digit (22.4°) -> NOT compact (keeps 15px)
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+      temp_resolution: 1,
+    });
+    card.hass = createMockHass();
+    await flushMicrotasks();
+    expect(getSpan()?.textContent).toBe("22.4°");
+    expect(getSpan()?.classList.contains("compact")).toBe(false);
+
+    // resolution-1 3-digit (102.4°) -> compact
+    const highHass = createMockHass();
+    highHass.states["climate.living_room"].attributes.current_temperature = 102.4;
+    card.hass = highHass;
+    await flushMicrotasks();
+    expect(getSpan()?.textContent).toBe("102.4°");
+    expect(getSpan()?.classList.contains("compact")).toBe(true);
+  });
+
+  it("retries _ensureTileCard on subsequent hass update after a transient failure", async () => {
+    const spy = vi
+      .spyOn(haTileLoader, "isCoreTileCardLoaded")
+      .mockReturnValue(false);
+    const createSpy = vi
+      .spyOn(haTileLoader, "createCoreTileCard")
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(null);
+
+    const card = document.createElement(
+      "climate-tile-ext-card"
+    ) as ClimateTileExtCard;
+    card.setConfig({
+      type: "custom:climate-tile-ext-card",
+      entity: "climate.living_room",
+    });
+    card.hass = createMockHass();
+    document.body.appendChild(card);
+
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    // First attempt failed -> still null
+    expect(card.shadowRoot?.querySelector("hui-tile-card")).toBeNull();
+
+    // Next hass update triggers retry and succeeds
+    createSpy.mockRestore();
+    spy.mockRestore();
+    card.hass = createMockHass();
+    await flushMicrotasks();
+    await card.updateComplete;
+    await flushMicrotasks();
+
+    expect(card.shadowRoot?.querySelector("hui-tile-card")).not.toBeNull();
   });
 });
