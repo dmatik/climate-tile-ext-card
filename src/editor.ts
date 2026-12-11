@@ -194,15 +194,43 @@ export class ClimateTileExtCardEditor extends LitElement {
   private _handleExtensionValueChanged = (ev: CustomEvent): void => {
     ev.stopPropagation();
     const raw = (ev.detail?.value ?? {}) as Record<string, unknown>;
+    const prevConfig = this._config ?? { type: CARD_TYPE, entity: "" };
+    const showTemp =
+      typeof raw.show_temperature_in_icon === "boolean"
+        ? raw.show_temperature_in_icon
+        : prevConfig.show_temperature_in_icon !== false;
+
+    let tempResolution = prevConfig.temp_resolution ?? DEFAULT_TEMP_RESOLUTION;
+    if (showTemp && "temp_resolution" in raw) {
+      try {
+        tempResolution = parseTempResolution(raw.temp_resolution);
+      } catch {
+        tempResolution = prevConfig.temp_resolution ?? DEFAULT_TEMP_RESOLUTION;
+      }
+    }
+
     const nextConfig: ClimateTileExtCardConfig = {
-      ...(this._config ?? { type: CARD_TYPE, entity: "" }),
+      ...prevConfig,
       ...raw,
       type: CARD_TYPE,
+      show_temperature_in_icon: showTemp,
+      temp_resolution: tempResolution,
     };
 
-    if (
-      typeof nextConfig.temperature_sensor === "string" &&
-      nextConfig.temperature_sensor.trim() === ""
+    if (showTemp) {
+      const sensor =
+        typeof raw.temperature_sensor === "string"
+          ? raw.temperature_sensor.trim()
+          : "";
+      if (sensor) {
+        nextConfig.temperature_sensor = sensor;
+      } else {
+        delete nextConfig.temperature_sensor;
+      }
+    } else if (
+      nextConfig.temperature_sensor == null ||
+      (typeof nextConfig.temperature_sensor === "string" &&
+        nextConfig.temperature_sensor.trim() === "")
     ) {
       delete nextConfig.temperature_sensor;
     }

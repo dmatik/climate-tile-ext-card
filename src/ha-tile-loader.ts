@@ -76,7 +76,22 @@ export async function createCoreTileCard(
       const helpers = await loadCardHelpers();
       const element = helpers?.createCardElement?.(config);
       if (element) {
-        return element as HuiTileCardElement;
+        if (!isCoreTileCardLoaded()) {
+          await ensureCoreTileCardLoaded();
+        }
+        if (
+          isCoreTileCardLoaded() &&
+          typeof (element as HuiTileCardElement).setConfig !== "function" &&
+          typeof customElements.upgrade === "function"
+        ) {
+          customElements.upgrade(element);
+        }
+        if (
+          element.tagName.toLowerCase() === "hui-tile-card" &&
+          typeof (element as HuiTileCardElement).setConfig === "function"
+        ) {
+          return element as HuiTileCardElement;
+        }
       }
     } catch {
       // Fall through to direct element creation if defined
@@ -89,6 +104,9 @@ export async function createCoreTileCard(
   }
 
   const element = document.createElement("hui-tile-card") as HuiTileCardElement;
+  if (typeof element.setConfig !== "function") {
+    return null;
+  }
   element.setConfig(config);
   return element;
 }

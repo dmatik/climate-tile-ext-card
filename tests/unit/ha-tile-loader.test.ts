@@ -8,6 +8,31 @@ import {
 import { registerMockCoreTileElements } from "../mocks/climate-mock";
 
 describe("ha-tile-loader", () => {
+  it("waits for hui-tile-card upgrade when createCardElement returns an un-upgraded element", async () => {
+    expect(isCoreTileCardLoaded()).toBe(false);
+
+    (window as unknown as { loadCardHelpers?: unknown }).loadCardHelpers = vi
+      .fn()
+      .mockResolvedValue({
+        createCardElement: () => {
+          const unupgraded = document.createElement("hui-tile-card");
+          setTimeout(() => {
+            registerMockCoreTileElements();
+          }, 10);
+          return unupgraded;
+        },
+      });
+
+    const card = await createCoreTileCard({
+      type: "tile",
+      entity: "climate.living_room",
+    });
+
+    expect(card).not.toBeNull();
+    expect(card?.tagName.toLowerCase()).toBe("hui-tile-card");
+    expect(typeof card?.setConfig).toBe("function");
+  });
+
   it("loads core hui-tile-card and creates card and editor instances", async () => {
     registerMockCoreTileElements();
     expect(isCoreTileCardLoaded()).toBe(true);
