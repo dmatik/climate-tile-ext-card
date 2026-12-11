@@ -98,3 +98,7 @@ npm test          # Unit tests (Vitest)
 npm run test:e2e  # Playwright E2E tests
 npm run test:all  # Unit tests + build + E2E tests
 ```
+
+## Credits
+
+- The [`home-assistant-card`](.agents/skills/home-assistant-card/SKILL.md) AI agent skill is adapted from [Denys Dovhan](https://github.com/denysdovhan)'s [home-assistant-developer](https://github.com/denysdovhan/home-assistant-developer) repository (MIT License).
