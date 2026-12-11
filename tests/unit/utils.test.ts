@@ -19,7 +19,7 @@ describe("utils", () => {
       name: "AC",
       show_temperature_in_icon: true,
       temperature_sensor: "sensor.living_room_temperature",
-      temp_resolution: 2,
+      temp_resolution: 1,
       features: [{ type: "climate-hvac-modes" }],
     };
 
@@ -38,7 +38,9 @@ describe("utils", () => {
     expect(parseTempResolution(undefined)).toBe(DEFAULT_TEMP_RESOLUTION);
     expect(parseTempResolution("")).toBe(DEFAULT_TEMP_RESOLUTION);
     expect(parseTempResolution(0)).toBe(0);
-    expect(parseTempResolution("2")).toBe(2);
+    expect(parseTempResolution("1")).toBe(1);
+    expect(() => parseTempResolution(2)).toThrow();
+    expect(() => parseTempResolution("2")).toThrow();
     expect(() => parseTempResolution(3)).toThrow();
     expect(() => parseTempResolution(1.5)).toThrow();
     expect(() => parseTempResolution("abc")).toThrow();
@@ -50,15 +52,21 @@ describe("utils", () => {
     expect(parseFiniteNumber("")).toBeNull();
     expect(parseFiniteNumber(true)).toBeNull();
     expect(parseFiniteNumber(NaN)).toBeNull();
+    expect(parseFiniteNumber(Infinity)).toBeNull();
+    expect(parseFiniteNumber(-Infinity)).toBeNull();
+    expect(parseFiniteNumber([])).toBeNull();
+    expect(parseFiniteNumber([2])).toBeNull();
+    expect(parseFiniteNumber({})).toBeNull();
+    expect(parseFiniteNumber(Symbol("x"))).toBeNull();
+    expect(parseFiniteNumber(undefined)).toBeNull();
+    expect(parseFiniteNumber(null)).toBeNull();
   });
 
   it("formats temperature and resolution classes", () => {
     expect(formatTemperature(22.6, 0)).toBe("23°");
     expect(formatTemperature(22.64, 1)).toBe("22.6°");
-    expect(formatTemperature(22.64, 2)).toBe("22.64°");
     expect(getResolutionClass(0)).toBe("resolution-0");
     expect(getResolutionClass(1)).toBe("resolution-1");
-    expect(getResolutionClass(2)).toBe("resolution-2");
   });
 
   it("resolves temperature from climate current_temperature or external sensor", () => {
@@ -88,11 +96,11 @@ describe("utils", () => {
         entity: "climate.living_room",
         show_temperature_in_icon: true,
         temperature_sensor: "sensor.living_room_temperature",
-        temp_resolution: 2,
+        temp_resolution: 1,
       })
     ).toEqual({
-      text: "21.85°",
-      resolutionClass: "resolution-2",
+      text: "21.9°",
+      resolutionClass: "resolution-1",
       isInactive: false,
     });
   });

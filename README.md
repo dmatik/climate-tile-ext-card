@@ -53,7 +53,7 @@ All standard [Home Assistant Tile Card](https://www.home-assistant.io/dashboards
 | --- | --- | --- | --- |
 | `show_temperature_in_icon` | `boolean` | `true` | Display the current temperature inside the circular icon instead of the icon. |
 | `temperature_sensor` | `string` | — | Optional external `sensor.*` entity ID to read the temperature from. Falls back to the standard icon if unavailable. |
-| `temp_resolution` | `0 \| 1 \| 2` | `1` | Number of decimal places to display (`0`, `1`, or `2`). |
+| `temp_resolution` | `0 \| 1` | `1` | Number of decimal places to display (`0` or `1`). |
 
 ### Example YAML
 

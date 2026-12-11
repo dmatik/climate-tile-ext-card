@@ -16,7 +16,7 @@ export const CUSTOM_CONFIG_KEYS = [
 
 export interface TemperatureDisplay {
   text: string;
-  resolutionClass: "resolution-0" | "resolution-1" | "resolution-2";
+  resolutionClass: "resolution-0" | "resolution-1";
   isInactive: boolean;
 }
 
@@ -34,12 +34,10 @@ export function isEntityInactive(
 }
 
 export function parseFiniteNumber(value: unknown): number | null {
-  if (
-    value === undefined ||
-    value === null ||
-    typeof value === "boolean" ||
-    (typeof value === "string" && value.trim() === "")
-  ) {
+  if (typeof value !== "number" && typeof value !== "string") {
+    return null;
+  }
+  if (typeof value === "string" && value.trim() === "") {
     return null;
   }
   const num = Number(value);
@@ -58,10 +56,10 @@ export function parseTempResolution(value: unknown): TempResolution {
   if (
     parsed === null ||
     !Number.isInteger(parsed) ||
-    (parsed !== 0 && parsed !== 1 && parsed !== 2)
+    (parsed !== 0 && parsed !== 1)
   ) {
     throw new Error(
-      "Temperature Resolution must be a number and only 0, 1, or 2"
+      "Temperature Resolution must be a number and only 0 or 1"
     );
   }
   return parsed as TempResolution;
@@ -87,9 +85,7 @@ export function stripCustomConfig(
 export function getResolutionClass(
   resolution: TempResolution
 ): TemperatureDisplay["resolutionClass"] {
-  if (resolution === 0) return "resolution-0";
-  if (resolution === 2) return "resolution-2";
-  return "resolution-1";
+  return resolution === 0 ? "resolution-0" : "resolution-1";
 }
 
 export function formatTemperature(

@@ -33,6 +33,9 @@ export const INJECTED_ICON_STYLES = `
     text-align: center;
     white-space: nowrap;
     direction: ltr;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
     font-family: var(--ha-font-family-body, "Roboto", sans-serif);
     font-weight: var(--ha-font-weight-medium, 500);
     font-variant-numeric: tabular-nums;
@@ -46,11 +49,14 @@ export const INJECTED_ICON_STYLES = `
   .climate-tile-ext-temp.resolution-0 {
     font-size: 18px;
   }
+  .climate-tile-ext-temp.resolution-0.compact {
+    font-size: 16px;
+  }
   .climate-tile-ext-temp.resolution-1 {
     font-size: 15px;
   }
-  .climate-tile-ext-temp.resolution-2 {
-    font-size: 12px;
+  .climate-tile-ext-temp.resolution-1.compact {
+    font-size: 13px;
   }
 `;
 

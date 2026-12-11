@@ -27,7 +27,7 @@ describe("climate-tile-ext-card-editor", () => {
       entity: "climate.living_room",
       show_temperature_in_icon: true,
       temperature_sensor: "sensor.living_room_temperature",
-      temp_resolution: 2,
+      temp_resolution: 0,
     });
     document.body.appendChild(editor);
 
@@ -67,7 +67,7 @@ describe("climate-tile-ext-card-editor", () => {
       name: "Bedroom AC",
       show_temperature_in_icon: true,
       temperature_sensor: "sensor.living_room_temperature",
-      temp_resolution: 2,
+      temp_resolution: 0,
     });
   });
 
@@ -171,7 +171,7 @@ describe("climate-tile-ext-card-editor", () => {
       entity: "climate.living_room",
       show_temperature_in_icon: true,
       temperature_sensor: "sensor.living_room_temperature",
-      temp_resolution: 2,
+      temp_resolution: 1,
     });
     document.body.appendChild(editor);
 
@@ -192,7 +192,7 @@ describe("climate-tile-ext-card-editor", () => {
         detail: {
           value: {
             show_temperature_in_icon: true,
-            temp_resolution: 2,
+            temp_resolution: 1,
           },
         },
       })
@@ -202,7 +202,7 @@ describe("climate-tile-ext-card-editor", () => {
       "temperature_sensor" in onConfigChanged.mock.calls[0][0].detail.config
     ).toBe(false);
 
-    // 2. Setting undefined or blank string also clears it, and invalid temp_resolution falls back
+    // 2. Setting undefined or blank string also clears it, and invalid temp_resolution (2 or 9) falls back
     haForm?.dispatchEvent(
       new CustomEvent("value-changed", {
         bubbles: true,
@@ -211,7 +211,7 @@ describe("climate-tile-ext-card-editor", () => {
           value: {
             show_temperature_in_icon: true,
             temperature_sensor: undefined,
-            temp_resolution: 9,
+            temp_resolution: 2,
           },
         },
       })
@@ -219,7 +219,7 @@ describe("climate-tile-ext-card-editor", () => {
     expect(onConfigChanged).toHaveBeenCalledTimes(2);
     const secondConfig = onConfigChanged.mock.calls[1][0].detail.config;
     expect("temperature_sensor" in secondConfig).toBe(false);
-    expect(secondConfig.temp_resolution).toBe(2);
+    expect(secondConfig.temp_resolution).toBe(1);
 
     // 3. Valid trimmed sensor string is preserved
     haForm?.dispatchEvent(

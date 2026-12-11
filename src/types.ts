@@ -37,7 +37,7 @@ export interface LovelaceCardConfig {
   [key: string]: unknown;
 }
 
-export type TempResolution = 0 | 1 | 2;
+export type TempResolution = 0 | 1;
 
 export interface ClimateTileExtCardConfig extends LovelaceCardConfig {
   entity: string;
