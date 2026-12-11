@@ -90,10 +90,40 @@ export function getResolutionClass(
 
 export function formatTemperature(
   value: number,
-  resolution: TempResolution
+  resolution: TempResolution,
+  locale?: HomeAssistant["locale"]
 ): string {
+  const normalized = resolution === 0 ? Math.round(value) : value;
+  const safeValue = Object.is(normalized, -0) ? 0 : normalized;
+
+  if (locale?.language) {
+    const numberFormat = locale.number_format;
+    const intlLocale =
+      numberFormat === "comma_decimal"
+        ? "en"
+        : numberFormat === "decimal_comma"
+          ? "de"
+          : numberFormat === "space_comma"
+            ? "fr"
+            : numberFormat === "system"
+              ? undefined
+              : locale.language;
+    try {
+      const formatted = new Intl.NumberFormat(intlLocale, {
+        minimumFractionDigits: resolution,
+        maximumFractionDigits: resolution,
+        useGrouping: false,
+      })
+        .format(safeValue)
+        .replace(/[\u200e\u200f]/g, "");
+      return `${formatted}°`;
+    } catch {
+      // Fall back to toFixed below
+    }
+  }
+
   const formatted =
-    resolution === 0 ? Math.round(value).toString() : value.toFixed(resolution);
+    resolution === 0 ? safeValue.toString() : safeValue.toFixed(resolution);
   return `${formatted}°`;
 }
 
@@ -152,7 +182,7 @@ export function resolveTemperatureDisplay(
   }
 
   return {
-    text: formatTemperature(numericValue, resolution),
+    text: formatTemperature(numericValue, resolution, hass.locale),
     resolutionClass: getResolutionClass(resolution),
     isInactive: isEntityInactive(
       hass,

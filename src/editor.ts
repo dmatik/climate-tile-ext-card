@@ -56,17 +56,22 @@ export class ClimateTileExtCardEditor extends LitElement {
   }
 
   setConfig(config: LovelaceCardConfig): void {
+    const safeConfig =
+      config && typeof config === "object"
+        ? config
+        : ({ type: CARD_TYPE } as LovelaceCardConfig);
+
     let tempResolution = DEFAULT_TEMP_RESOLUTION;
     try {
-      tempResolution = parseTempResolution(config.temp_resolution);
+      tempResolution = parseTempResolution(safeConfig.temp_resolution);
     } catch {
       tempResolution = DEFAULT_TEMP_RESOLUTION;
     }
 
     this._config = {
-      ...config,
-      entity: typeof config.entity === "string" ? config.entity : "",
-      show_temperature_in_icon: config.show_temperature_in_icon !== false,
+      ...safeConfig,
+      entity: typeof safeConfig.entity === "string" ? safeConfig.entity : "",
+      show_temperature_in_icon: safeConfig.show_temperature_in_icon !== false,
       temp_resolution: tempResolution,
     };
 

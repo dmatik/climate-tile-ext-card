@@ -241,4 +241,12 @@ describe("climate-tile-ext-card-editor", () => {
       temp_resolution: 0,
     });
   });
+
+  it("handles null or undefined config gracefully in setConfig", () => {
+    const editor = document.createElement(
+      "climate-tile-ext-card-editor"
+    ) as ClimateTileExtCardEditor;
+    expect(() => editor.setConfig(null as never)).not.toThrow();
+    expect(() => editor.setConfig(undefined as never)).not.toThrow();
+  });
 });

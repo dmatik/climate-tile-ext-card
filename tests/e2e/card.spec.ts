@@ -249,4 +249,65 @@ test.describe("climate-tile-ext-card E2E", () => {
     expect(heights.masonryExtHaCard).toBe(heights.masonryCoreHaCard);
     expect(heights.masonryExtHaCard).toBeLessThan(120);
   });
+
+  test("preserves LTR direction for negative temperatures in RTL mode, dark mode inactive color, and icon clickability", async ({
+    page,
+  }) => {
+    await page.goto("/tests/e2e/harness/index.html");
+
+    await page.evaluate(() => {
+      document.documentElement.setAttribute("dir", "rtl");
+      document.documentElement.style.setProperty(
+        "--primary-text-color",
+        "rgb(225, 225, 225)"
+      );
+      window.__iconClicks = 0;
+
+      const mount = document.getElementById("mount");
+      const card = document.createElement("climate-tile-ext-card");
+      card.setConfig({
+        type: "custom:climate-tile-ext-card",
+        entity: "climate.living_room",
+      });
+      const hass = window.__createHass();
+      hass.locale = { language: "he" };
+      hass.states["climate.living_room"].state = "off";
+      hass.states["climate.living_room"].attributes.current_temperature = -12.4;
+      card.hass = hass;
+      mount.appendChild(card);
+
+      setTimeout(() => {
+        const tileIcon = card.shadowRoot
+          ?.querySelector("hui-tile-card")
+          ?.shadowRoot?.querySelector("ha-tile-icon");
+        tileIcon?.addEventListener("click", () => {
+          window.__iconClicks += 1;
+        });
+      }, 50);
+    });
+
+    const tempSpan = page.locator("climate-tile-ext-card .climate-tile-ext-temp");
+    await expect(tempSpan).toHaveText("-12.4°");
+    await expect(tempSpan).toHaveClass(/compact/);
+    await expect(tempSpan).toHaveClass(/inactive/);
+
+    const styles = await tempSpan.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return {
+        direction: cs.direction,
+        color: cs.color,
+        userSelect: cs.userSelect,
+        pointerEvents: cs.pointerEvents,
+      };
+    });
+    expect(styles.direction).toBe("ltr");
+    expect(styles.color).toBe("rgb(225, 225, 225)");
+    expect(styles.userSelect).toBe("none");
+    expect(styles.pointerEvents).toBe("none");
+
+    await page.waitForTimeout(80);
+    await page.locator("climate-tile-ext-card ha-tile-icon").click();
+    const clicks = await page.evaluate(() => window.__iconClicks);
+    expect(clicks).toBe(1);
+  });
 });

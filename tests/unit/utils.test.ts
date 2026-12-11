@@ -65,6 +65,23 @@ describe("utils", () => {
   it("formats temperature and resolution classes", () => {
     expect(formatTemperature(22.6, 0)).toBe("23°");
     expect(formatTemperature(22.64, 1)).toBe("22.6°");
+    expect(formatTemperature(-0.1, 0)).toBe("0°");
+    expect(formatTemperature(22.4, 1, { language: "ru" })).toBe("22,4°");
+    expect(
+      formatTemperature(22.4, 1, {
+        language: "en",
+        number_format: "decimal_comma",
+      })
+    ).toBe("22,4°");
+    expect(
+      formatTemperature(22.4, 1, {
+        language: "ru",
+        number_format: "comma_decimal",
+      })
+    ).toBe("22.4°");
+    expect(formatTemperature(22.4, 1, { language: "invalid_locale!" })).toBe(
+      "22.4°"
+    );
     expect(getResolutionClass(0)).toBe("resolution-0");
     expect(getResolutionClass(1)).toBe("resolution-1");
   });
@@ -161,6 +178,23 @@ describe("utils", () => {
         entity: "climate.living_room",
         show_temperature_in_icon: true,
         temperature_sensor: "sensor.living_room_temperature",
+      })
+    ).toBeNull();
+
+    hass.states["sensor.living_room_temperature"].state = "N/A";
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: true,
+        temperature_sensor: "sensor.living_room_temperature",
+      })
+    ).toBeNull();
+
+    hass.states["climate.living_room"].attributes.current_temperature = "N/A";
+    expect(
+      resolveTemperatureDisplay(hass, {
+        entity: "climate.living_room",
+        show_temperature_in_icon: true,
       })
     ).toBeNull();
   });
