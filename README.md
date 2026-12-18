@@ -1,6 +1,6 @@
 # Climate Tile Extension Card
 
-<!-- [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg?style=for-the-badge)](https://github.com/hacs/integration) -->
+[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg?style=for-the-badge)](https://github.com/hacs/integration)
 [![GitHub Release](https://img.shields.io/github/release/dmatik/climate-tile-ext-card.svg?style=for-the-badge)](https://github.com/dmatik/climate-tile-ext-card/releases)
 
 <picture>
@@ -21,17 +21,36 @@ A simple extension on top of Home Assistant's built-in **Tile card** for `climat
 
 ## Installation
 
-### HACS (Recommended)
+> **Requires Home Assistant `2026.2.0` or newer.**
 
-1. Open HACS in Home Assistant.
-2. Add `https://github.com/dmatik/climate-tile-ext-card` as a custom repository (Category: **Dashboard** / **Lovelace**).
-3. Install **Climate Tile Extension Card** and reload your browser.
+### HACS
+
+Climate Tile Extension Card is available in [HACS](https://hacs.xyz) (Home Assistant Community Store).
+
+Use this link to directly go to the repository in HACS
+
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dmatik&repository=climate-tile-ext-card)
+
+_or_
+
+1. Install HACS if you don't have it already
+2. Open HACS in Home Assistant
+3. Search for "Climate Tile Extension Card"
+4. Click the download button.
 
 ### Manual
 
-1. Download `climate-tile-ext-card.js` from the latest [GitHub Release](https://github.com/dmatik/climate-tile-ext-card/releases).
-2. Copy it to `<config>/www/climate-tile-ext-card.js`.
-3. Add `/local/climate-tile-ext-card.js` as a Lovelace resource (type: `JavaScript Module`).
+1. Download `climate-tile-ext-card.js` file from the [latest release](https://github.com/dmatik/climate-tile-ext-card/releases).
+2. Put `climate-tile-ext-card.js` file into your `config/www/climate-tile-ext-card` folder.
+3. Add reference to `climate-tile-ext-card.js` in Dashboard. There are two ways to do that:
+    - **Using UI:** _Settings_ → _Dashboards_ → _More Options icon_ → _Resources_ → _Add Resource_ → Set _Url_ as `/local/climate-tile-ext-card/climate-tile-ext-card.js` → Set _Resource type_ as `JavaScript Module`.
+      **Note:** If you do not see the Resources menu, you will need to enable _Advanced Mode_ in your _User Profile_
+    - **Using YAML:** Add following code to `lovelace` section.
+        ```yaml
+        resources:
+            - url: /local/climate-tile-ext-card/climate-tile-ext-card.js
+              type: module
+        ```
 
 ## Usage
 
