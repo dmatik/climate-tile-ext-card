@@ -1,6 +1,6 @@
 # Climate Tile Extension Card
 
-[![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg?style=for-the-badge)](https://github.com/hacs/integration)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-orange.svg?style=for-the-badge)](https://github.com/hacs/default)
 [![GitHub Release](https://img.shields.io/github/release/dmatik/climate-tile-ext-card.svg?style=for-the-badge)](https://github.com/dmatik/climate-tile-ext-card/releases)
 
 <picture>
@@ -23,20 +23,19 @@ A simple extension on top of Home Assistant's built-in **Tile card** for `climat
 
 > **Requires Home Assistant `2026.2.0` or newer.**
 
-### HACS
+### Marketplace
 
-Climate Tile Extension Card is available in [HACS](https://hacs.xyz) (Home Assistant Community Store).
+Climate Tile Extension Card is available in the **Home Assistant Marketplace**.
 
-Use this link to directly go to the repository in HACS
+Use this link to directly go to the repository in the Marketplace:
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dmatik&repository=climate-tile-ext-card)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=dmatik&repository=climate-tile-ext-card&category=plugin)
 
 _or_
 
-1. Install HACS if you don't have it already
-2. Open HACS in Home Assistant
-3. Search for "Climate Tile Extension Card"
-4. Click the download button.
+1. Open **Marketplace** in Home Assistant
+2. Search for "Climate Tile Extension Card"
+3. Click the download/install button.
 
 ### Manual
 
