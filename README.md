@@ -1,6 +1,6 @@
 # Climate Tile Extension Card
 
-[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-orange.svg?style=for-the-badge)](https://github.com/hacs/default)
+[![Marketplace Default](https://img.shields.io/badge/Marketplace-Default-orange.svg?style=for-the-badge&logo=home-assistant&logoColor=white)](https://www.home-assistant.io/integrations/marketplace/)
 [![GitHub Release](https://img.shields.io/github/release/dmatik/climate-tile-ext-card.svg?style=for-the-badge)](https://github.com/dmatik/climate-tile-ext-card/releases)
 
 <picture>
