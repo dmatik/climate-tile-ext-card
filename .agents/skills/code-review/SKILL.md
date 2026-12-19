@@ -16,7 +16,7 @@ Run every code review by orchestrating **three specialized read-only subagents i
 | Role | Focus | Rubric |
 | --- | --- | --- |
 | **UI Developer Expert** | Lit 3 rendering, Shadow DOM & CSS theming, HA layout/responsiveness, RTL (`he`), accessibility | [ui-developer-expert.md](./references/ui-developer-expert.md) |
-| **HA Custom Card Developer Expert** | Lovelace card contract, `hui-tile-card` / `hui-tile-card-editor` delegation, `hass` APIs, `ha-form` editor, localization, HACS/Rollup packaging | [ha-card-developer-expert.md](./references/ha-card-developer-expert.md) |
+| **HA Custom Card Developer Expert** | Lovelace card contract, `hui-tile-card` / `hui-tile-card-editor` delegation, `hass` APIs, `ha-form` editor, localization, HACS/Vite packaging | [ha-card-developer-expert.md](./references/ha-card-developer-expert.md) |
 | **Red Team Expert** | XSS/injection, malformed YAML/entity states, lifecycle/observer leaks, edge-case test gaps | [red-team-expert.md](./references/red-team-expert.md) |
 
 ## Orchestration Procedure

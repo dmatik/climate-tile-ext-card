@@ -22,7 +22,7 @@ You are reviewing `climate-tile-ext-card` through the lens of an expert Home Ass
    - Extension `ha-form` schema uses valid HA selector definitions (`boolean`, `entity`, `number`).
    - New or renamed editor fields/options are localized in `src/localize.ts` and `src/translations/*.json` (`en`, `he`, `ru`) with `hass.localize` integration where appropriate.
 
-4. **HACS & Bundle Hygiene (`hacs.json`, `rollup.config.mjs`, `package.json`)**
+4. **HACS & Bundle Hygiene (`hacs.json`, `vite.config.ts`, `package.json`)**
    - Output remains a single self-contained ES module at `dist/climate-tile-ext-card.js` matching `hacs.json`.
    - Compatible with declared minimum HA version (`hacs.json` -> `homeassistant: "2026.2.0"`).
    - No broken imports, accidental dev-only dependencies in runtime code, or private registry URLs in lockfiles.
