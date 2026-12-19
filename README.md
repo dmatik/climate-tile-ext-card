@@ -101,7 +101,7 @@ Once started, open Home Assistant at `http://localhost:8123`. To pull the latest
 
 ### 2. Run the Development Server
 
-In a separate terminal, install dependencies and start the Rollup watch server (serves `dist/climate-tile-ext-card.js` on `http://localhost:4000`):
+In a separate terminal, install dependencies and start the Vite watch server (serves `dist/climate-tile-ext-card.js` on `http://localhost:4000`):
 
 ```bash
 npm install
