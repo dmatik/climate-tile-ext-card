@@ -63,4 +63,4 @@ Use the `.agents/skills/code-review/SKILL.md` skill for code reviews, PR reviews
 
 ## Git Commits
 
-- Always ensure commits in this repository are authored by `Dmitry Trosman <dmatik@gmail.com>` (`git config --local user.name "Dmitry Trosman"` and `git config --local user.email "dmatik@gmail.com"`).
+- Always ensure commits in this repository are authored by `dmatik <dmatik@gmail.com>` (`git config --local user.name "dmatik"` and `git config --local user.email "dmatik@gmail.com"`).
