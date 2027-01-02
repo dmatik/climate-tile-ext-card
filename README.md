@@ -99,6 +99,17 @@ Start a local Home Assistant instance pre-configured with demo entities and the 
 
 Once started, open Home Assistant at `http://localhost:8123`. To pull the latest Home Assistant Docker image, run `npm run pull:hass`.
 
+#### Pre-release Home Assistant
+
+To try the card on the next release, stop the stable instance, then run:
+
+```bash
+npm run pull:hass:beta && npm run start:hass:beta   # release candidate
+npm run pull:hass:dev && npm run start:hass:dev     # nightly
+```
+
+Each channel runs on its own copy of `.hass_dev` (`.hass_run/beta`, `.hass_run/dev`), created on first start. Delete that folder to copy `.hass_dev` again.
+
 ### 2. Run the Development Server
 
 In a separate terminal, install dependencies and start the Vite watch server (serves `dist/climate-tile-ext-card.js` on `http://localhost:4000`):
