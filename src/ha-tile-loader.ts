@@ -1,5 +1,11 @@
+import {
+  CORE_CONFIG_EDITOR_TAG,
+  CORE_HOST_TAG,
+  type ClimateTileExtCoreConfigEditor,
+} from "./core-config-editor";
 import type {
   CardHelpers,
+  CoreConfigEditor,
   HuiTileCardEditorElement,
   HuiTileCardElement,
   LovelaceCardConfig,
@@ -116,8 +122,22 @@ export async function createCoreTileCardEditor(): Promise<HuiTileCardEditorEleme
   const TileCardClass = customElements.get("hui-tile-card") as
     | (CustomElementConstructor & {
         getConfigElement?: () => HTMLElement | Promise<HTMLElement>;
+        getConfigEditor?: () => CoreConfigEditor | Promise<CoreConfigEditor>;
       })
     | undefined;
+
+  if (TileCardClass?.getConfigEditor) {
+    // Home Assistant 2027.1+: getConfigElement() only loads the form components
+    await TileCardClass.getConfigElement?.();
+    if (!customElements.get(CORE_HOST_TAG)) {
+      return null;
+    }
+    const element = document.createElement(
+      CORE_CONFIG_EDITOR_TAG
+    ) as ClimateTileExtCoreConfigEditor;
+    element.editor = await TileCardClass.getConfigEditor();
+    return element;
+  }
 
   if (!TileCardClass?.getConfigElement) {
     return null;

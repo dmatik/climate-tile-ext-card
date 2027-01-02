@@ -23,7 +23,7 @@ Use the `.agents/skills/home-assistant-card/SKILL.md` skill when creating, modif
   - When `show_temperature_in_icon` is enabled, injects a scoped `<style>` and a `<span slot="icon" class="climate-tile-ext-temp resolution-X">` inside `<hui-tile-card>`'s `<ha-tile-icon>` (hiding `<ha-state-icon slot="icon">` while active) and inherits `--tile-icon-color` from HA's climate HVAC state colors.
   - Uses `temperature_sensor` when configured, falling back cleanly to the standard climate icon if the external sensor is unavailable or non-numeric.
 - **Visual Editor** (`src/editor.ts`):
-  - Renders a dedicated extension section (`show_temperature_in_icon`, `temperature_sensor`, `temp_resolution`) above the real core `<hui-tile-card-editor>` (loaded via `hui-tile-card.getConfigElement()`), merging `config-changed` events while preserving `type: "custom:climate-tile-ext-card"`.
+  - Renders a dedicated extension section (`show_temperature_in_icon`, `temperature_sensor`, `temp_resolution`) above the real core `<hui-tile-card-editor>` (loaded via `hui-tile-card.getConfigElement()`, or through `src/core-config-editor.ts` on Home Assistant 2027.1+, where the Tile form comes from `getConfigEditor()`), merging `config-changed` events while preserving `type: "custom:climate-tile-ext-card"`.
   - Keep `src/translations/*.json` and `src/localize.ts` in sync when adding or renaming extension editor fields/options.
 - **Styles**: Separated into `src/card.styles.ts` and `src/editor.styles.ts`.
 
