@@ -35,6 +35,7 @@ Use the `.agents/skills/home-assistant-card/SKILL.md` skill when creating, modif
   - Run: `npm run test:e2e`
 - **Full validation**: `npm run test:all` (runs unit tests, type-check + Vite build, and Playwright E2E tests).
 - **Local Home Assistant instance**: Configured in `.hass_dev/` (Docker via `npm run start:hass`, port 8123). Do not commit untracked runtime files under `.hass_dev/` (covered by `.gitignore`).
+- **Pre-release Home Assistant**: `npm run start:hass:beta` / `start:hass:dev` (`scripts/start-hass.mjs`) run a copy of `.hass_dev` kept in the ignored `.hass_run/`.
 
 ## PR Titles & Release Notes
 

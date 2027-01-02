@@ -13,6 +13,8 @@
 __pycache__/
 *.pyc
 .hass_dev/www/community/*
+# Copies of .hass_dev used by the beta/dev Home Assistant scripts
+.hass_run/
 
 dist/
 .vscode
