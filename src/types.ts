@@ -62,6 +62,45 @@ export interface HuiTileCardEditorElement extends HTMLElement {
   setConfig(config: LovelaceCardConfig): void;
 }
 
+/** One tab of the core Tile form (Home Assistant 2027.1+). */
+export interface CoreConfigEditorTab {
+  name: string;
+  schema: readonly unknown[];
+}
+
+/** What `hui-tile-card.getConfigEditor()` returns (Home Assistant 2027.1+). */
+export interface CoreConfigEditor {
+  schemaDependencies?: readonly string[];
+  normalizeConfig?(
+    config: LovelaceCardConfig,
+    hass: HomeAssistant
+  ): LovelaceCardConfig;
+  configToData?(config: LovelaceCardConfig): LovelaceCardConfig;
+  getSchema(
+    data: LovelaceCardConfig,
+    hass: HomeAssistant
+  ): CoreConfigEditorSchema | Promise<CoreConfigEditorSchema>;
+  getActions?(
+    data: LovelaceCardConfig,
+    hass: HomeAssistant
+  ): Record<string, unknown>;
+}
+
+export type CoreConfigEditorSchema =
+  | { schema: readonly unknown[] }
+  | { tabs: readonly CoreConfigEditorTab[] };
+
+export interface CoreConfigEditorContent {
+  data: LovelaceCardConfig;
+  tabs: readonly CoreConfigEditorTab[];
+  actions?: Record<string, unknown>;
+}
+
+/** Core `<hui-config-editor>`, which renders one tab of a `CoreConfigEditor`. */
+export interface CoreConfigEditorHost extends HTMLElement {
+  setConfig(config: LovelaceCardConfig): void;
+}
+
 export interface CardHelpers {
   createCardElement(config: LovelaceCardConfig): HTMLElement;
   createCardFeatureElement?(config: unknown): HTMLElement;

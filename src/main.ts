@@ -1,4 +1,8 @@
 import { ClimateTileExtCard } from "./card";
+import {
+  ClimateTileExtCoreConfigEditor,
+  CORE_CONFIG_EDITOR_TAG,
+} from "./core-config-editor";
 import { ClimateTileExtCardEditor } from "./editor";
 import { version } from "../package.json";
 
@@ -24,6 +28,9 @@ if (!customElements.get("climate-tile-ext-card-editor")) {
     "climate-tile-ext-card-editor",
     ClimateTileExtCardEditor
   );
+}
+if (!customElements.get(CORE_CONFIG_EDITOR_TAG)) {
+  customElements.define(CORE_CONFIG_EDITOR_TAG, ClimateTileExtCoreConfigEditor);
 }
 
 const cardDef = {
